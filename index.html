@@ -84,8 +84,8 @@
             <span id="sidebar-hours" class="font-semibold text-slate-700 dark:text-slate-300">0h</span>
           </p>
           <div class="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between text-[11px]">
-            <span class="text-slate-400 font-medium">Nuvem</span>
-            <span id="sync-status-desktop" class="font-semibold text-slate-500 dark:text-slate-400">⏳ Conectando...</span>
+            <span class="text-slate-400 font-medium">Salvamento</span>
+            <span id="sync-status-desktop" class="font-semibold text-slate-500 dark:text-slate-400">⏳ Verificando...</span>
           </div>
         </div>
 
@@ -132,8 +132,8 @@
     </main>
 
     <!-- Barra de Navegação Inferior (Mobile) -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 px-2 py-1.5">
-      <div class="grid grid-cols-5 gap-1" id="mobile-nav">
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 px-1.5 py-1.5">
+      <div class="grid grid-cols-6 gap-0.5" id="mobile-nav">
         <!-- Renderizado via JS -->
       </div>
     </nav>
@@ -167,9 +167,65 @@
     // =========================================================================
     // 1. CONSTANTES E DADOS DO PLANO (12 SEMANAS: 21/12/2026 a 14/03/2027)
     // =========================================================================
+    const STORAGE_KEY = 'lasse_planner_alef_v1';
     const START_DATE_STR = '2026-12-21'; // Segunda-feira, Dia 1
     const CLASSES_RETURN_STR = '2027-03-15'; // Volta às aulas UFPA
     const EDITAL_FORECAST_STR = '2027-08-04'; // Previsão de abertura de inscrições LASSE 2027
+
+    const ERROR_SUBJECTS = [
+      'Cálculo',
+      'Álgebra Linear',
+      'Lógica & Python',
+      'Linux & Git',
+      'IA (Específica)',
+      'Inglês',
+      'Docker / Ferramentas'
+    ];
+
+    function getDefaultErrorLog() {
+      return [
+        {
+          id: 'err_d4_1',
+          subject: 'Lógica & Python',
+          origin: 'Dia 4',
+          mistake: 'Fatiamento (Slicing): índice começa em 0 e limite final é exclusivo.',
+          rule: 'Em dados[2::2], o índice 2 é o 3º elemento (30), não o 2º; em lista[1:-1], o último elemento (-1) fica sempre de fora.',
+          status: 'pending',
+          reviews: 0,
+          createdAt: '2026-12-24'
+        },
+        {
+          id: 'err_d4_2',
+          subject: 'Lógica & Python',
+          origin: 'Dia 4',
+          mistake: 'Escopo local vs. Mutabilidade de listas em funções.',
+          rule: 'Alterar um inteiro (x = x * 2) dentro de def não muda a variável externa n; já lista.append(x) altera a lista original fora da função.',
+          status: 'pending',
+          reviews: 0,
+          createdAt: '2026-12-24'
+        },
+        {
+          id: 'err_d4_3',
+          subject: 'Lógica & Python',
+          origin: 'Dia 4',
+          mistake: 'Busca Binária em questões abertas: responder todas as subperguntas.',
+          rule: 'Quando o alvo não é encontrado, além do retorno -1, registrar os valores finais dos ponteiros de parada (inicio > fim).',
+          status: 'pending',
+          reviews: 0,
+          createdAt: '2026-12-24'
+        },
+        {
+          id: 'err_d4_4',
+          subject: 'Docker / Ferramentas',
+          origin: 'Dia 4',
+          mistake: 'Vocabulário técnico de Docker (Kernel e flag --rm).',
+          rule: 'Containers são leves porque compartilham o Kernel do host (diferente de VMs); a flag --rm apaga apenas o container ao sair, mantendo a imagem salva no SSD.',
+          status: 'pending',
+          reviews: 0,
+          createdAt: '2026-12-24'
+        }
+      ];
+    }
 
     const PHASES = [
       { id: 1, name: 'Fase 1 — Base Nova', weeks: [1, 2, 3, 4], range: '21/12 a 17/01', color: 'indigo', desc: 'Fechar Cálculo (TFC, derivadas parciais, gradiente, integrais duplas), Álgebra Linear (det geral/Laplace 4x4 e inversa 3x3), Linux/Git essenciais, 4 pilares de IA (com semi-supervisionado e pré-processamento completo) e Lattes.' },
@@ -205,15 +261,15 @@
           b2: { tag: 'Docker (ET1)', title: 'Conceitos de Containers vs Máquinas Virtuais (VMs)', dur: '1h', tip: 'Docker é citado como anexo opcional no edital e também cai em conceitos gerais. Apoio opcional: Mini-Curso Docker do LASSE no YouTube.', tasks: ['Entender diferença entre compartilhamento de kernel (Docker) e SO completo (VM)', 'Instalar/verificar Docker Engine no Ubuntu', 'Rodar o primeiro container de teste (hello-world e python:slim)'] }
         },
         fri: {
-          b1: { tag: 'Folga Compensada', title: 'Natal em Família (Compensado no Fim de Semana 26 e 27/12)', dur: 'Livre', tip: 'Pausa estratégica de Natal. O conteúdo foi redistribuído no Caminho 2 entre sábado (26/12) e domingo (27/12) para entrar segunda 100% zerado na Semana 2.', tasks: ['Aproveitar o Natal e descansar bem para o fechamento da Semana 1 no fim de semana'] }
+          b1: { tag: 'Folga Compensada', title: 'Natal — Folga de Natal (Compensada em 26 e 27/12 — Caminho 2)', dur: 'Livre', tip: 'Pausa estratégica de Natal. Álgebra Linear e Abstract IEEE #1 foram movidos para sábado (26/12) sem atrasar a Semana 2.', tasks: ['Aproveitar o Natal e descansar bem para o fechamento da Semana 1 no fim de semana'] }
         },
         sat: {
-          b1: { tag: 'Álgebra Linear & Inglês', focusEdital: true, title: 'Matrizes, Determinantes (Sarrus 3x3 / Laplace 4x4) + Abstract IEEE #1', dur: '1h50', tip: 'Compensação Caminho 2 (Manhã + Fechamento): faça Álgebra Linear com a cabeça fresca e feche com 15 min de tradução + interpretação.', tasks: ['Revisar multiplicação de matrizes e matriz transposta (H·Hᵀ)', 'Calcular 4 determinantes 3x3 à mão por Sarrus cronometrando o tempo', 'Praticar propriedades de determinante e 2 determinantes 4x4 com zeros usando Laplace', 'Traduzir o abstract da Prova LASSE 2018/1 (5G Network Architecture) em 15 min e responder 3 perguntas de interpretação'] },
-          b2: { tag: 'IA (Específica)', focusEdital: true, title: 'Pilar 2: Pré-processamento Completo (Ausentes, Encoding, Outliers, Min-Max, Z-Score)', dur: '1h30', tip: 'Ponto de Atenção do Edital: domine o "etc." do pré-processamento e nunca vaze dados (Data Leakage).', tasks: ['Diferenciar Min-Max [0,1] de Z-score e estudar tratamento de valores ausentes e outliers', 'Revisar encoding de variáveis categóricas (One-Hot vs Label Encoding) e redução de dimensionalidade', 'Escrever mini-discursiva explicando Data Leakage no pré-processamento e como evitar'] }
+          b1: { tag: 'Álgebra Linear + Inglês', focusEdital: true, title: 'Matrizes, Determinantes (Sarrus 3x3 / Laplace 4x4) + Abstract IEEE #1', dur: '2h', tip: 'Compensação Caminho 2 (Manhã + Fechamento): faça Álgebra Linear com a cabeça fresca e feche com 15 min de tradução + interpretação.', tasks: ['Revisar multiplicação de matrizes e matriz transposta (H·Hᵀ)', 'Calcular 4 determinantes 3x3 à mão por Sarrus cronometrando o tempo', 'Praticar propriedades de determinante e 2 determinantes 4x4 com zeros usando Laplace', 'Traduzir o abstract da Prova LASSE 2018/1 (5G Network Architecture) em 15 min e responder 3 perguntas de interpretação'] },
+          b2: { tag: 'IA (Específica)', focusEdital: true, title: 'Pilar 2: Pré-processamento Completo (Ausentes, Encoding, Outliers, Min-Max, Z-Score, PCA)', dur: '1h30', tip: 'Ponto de Atenção do Edital: domine o "etc." do pré-processamento e nunca vaze dados (Data Leakage).', tasks: ['Diferenciar Min-Max [0,1] de Z-score e estudar tratamento de valores ausentes e outliers', 'Revisar encoding de variáveis categóricas (One-Hot vs Label Encoding) e PCA', 'Escrever mini-discursiva explicando Data Leakage no pré-processamento e como evitar'] }
         },
         sun: {
           b1: { tag: 'Provas Antigas', title: 'Bloco Prático: Questões Básicas da Prova 2024 (Q2 a Q11)', dur: '1h15', tip: 'Faça sem consulta e sem rodar código no PC.', tasks: ['Resolver Q2 a Q6 de Lógica/Pseudocódigo da Prova 2024', 'Resolver Q7 a Q11 de Git/Linux/IDE da Prova 2024', 'Conferir respostas com o gabarito oficial'] },
-          b2: { tag: 'ET1, ET3 & Revisão', title: 'Currículo Lattes + Inglês B2 + Simulação ET3 #1 & Autópsia', dur: '1h45', tip: 'Fechamento da Semana 1 (Caminho 2): finalize Lattes/B2, treine o pitch de 2 min da ET3 e entre segunda-feira 100% zerado na Semana 2.', tasks: ['Cadastrar/atualizar graduação UFPA, olimpíadas (OBMEP, OPEF, OBEF, ONEE) e projetos no Lattes + auditar certificado Inglês B2', 'Criar pasta organizada no PC para os documentos do PDF único e ativar radar de minicursos LASSE', 'Treinar resposta de 2 min ("Quem é você e por que o LASSE?") na aba ET3 e fazer autópsia de erros da Prova 2024', 'Atualizar o Edital Verticalizado com o progresso da Semana 1 e ajustar metas da Semana 2'] }
+          b2: { tag: 'ET1, ET3 & Revisão', title: 'Currículo Lattes + Inglês B2 + Simulação ET3 #1 & Caderno de Erros', dur: '1h45', tip: 'Fechamento da Semana 1 (Caminho 2): finalize Lattes/B2, treine o pitch de 2 min da ET3, revise seus erros no Caderno de Erros e entre segunda-feira 100% zerado na Semana 2.', tasks: ['Atualizar Currículo Lattes, auditar certificado de Inglês B2 e criar pasta do PDF único', 'Treinar/rascunhar o pitch de 2 min ("Quem é você e por que o LASSE?") na aba ET3', 'Revisar erros da Semana 1 no Caderno de Erros e atualizar o Edital Verticalizado'] }
         }
       },
       2: {
@@ -673,7 +729,7 @@
         const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
         const dateStr = formatDateISO(cur);
         const week = Math.floor(i / 7) + 1;
-        const dowIdx = i % 7;
+        const dowIdx = i % 7; // 0 = Seg ... 6 = Dom
         const dayKey = DAY_KEYS[dowIdx];
         const phase = PHASES.find(p => p.weeks.includes(week));
         const content = WEEKLY_CURRICULUM[week][dayKey];
@@ -697,7 +753,7 @@
     })();
 
     // =========================================================================
-    // 3. ESTADO DA APLICAÇÃO & PERSISTÊNCIA NA NUVEM (FIREBASE FIRESTORE)
+    // 3. ESTADO DA APLICAÇÃO & PERSISTÊNCIA HÍBRIDA (LOCALSTORAGE + FIRESTORE)
     // =========================================================================
     function detectInitialDayIndex() {
       const todayStr = formatDateISO(new Date());
@@ -715,6 +771,8 @@
         selectedScheduleWeek: 1,
         selectedSchedulePhase: 0,
         editalFilter: 'all',
+        errorFilterStatus: 'all',
+        errorFilterSubject: 'all',
         timerSound: true,
         maintenanceOpen: false,
         checkedTasks: {},
@@ -723,6 +781,7 @@
         syllabus: {},
         pdfDocs: {},
         portfolio: {},
+        errorLog: getDefaultErrorLog(),
         articles: [
           { id: 'art_1', title: 'Exemplo: User Scheduling & Beam-Selection with RL (LASSE/UFPA)', author: 'Aldebaro Klautau et al.', note: 'Anotar problema, método e resultado principal.' }
         ],
@@ -737,24 +796,64 @@
       };
     }
 
-    let state = getDefaultState();
+    function checkLocalStorageAvailable() {
+      try {
+        const testKey = '__lasse_storage_test__';
+        localStorage.setItem(testKey, '1');
+        localStorage.removeItem(testKey);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    const localStorageAvailable = checkLocalStorageAvailable();
+
+    function mergeWithDefaults(parsed) {
+      const defaults = getDefaultState();
+      const merged = { ...defaults, ...parsed };
+      if (!Array.isArray(parsed?.errorLog)) {
+        merged.errorLog = defaults.errorLog;
+      }
+      if (!Array.isArray(parsed?.simulados)) {
+        merged.simulados = defaults.simulados;
+      }
+      if (!Array.isArray(parsed?.articles)) {
+        merged.articles = defaults.articles;
+      }
+      return merged;
+    }
+
+    function loadLocalState() {
+      if (!localStorageAvailable) return getDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        return mergeWithDefaults(JSON.parse(raw));
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadLocalState();
     let db = null;
     let auth = null;
     let currentUser = null;
     let plannerDocRef = null;
     let saveDebounceTimer = null;
-    let isRemoteSyncing = false;
-    let unsubscribeSnapshot = null;
+    let cloudReady = false; // Só libera gravação no Firestore após leitura inicial
+    let hasFirebaseEnv = false;
 
     function setSyncStatus(status) {
       const desktopEl = document.getElementById('sync-status-desktop');
       const mobileEl = document.getElementById('sync-status-mobile');
       const map = {
-        synced: { text: '☁️ Sincronizado', short: '☁️', cls: 'text-emerald-600 dark:text-emerald-400' },
+        cloud: { text: '☁️ Salvo na nuvem', short: '☁️', cls: 'text-emerald-600 dark:text-emerald-400' },
+        local: { text: '💾 Salvo no navegador', short: '💾', cls: 'text-indigo-600 dark:text-indigo-400' },
         saving: { text: '⏳ Salvando...', short: '⏳', cls: 'text-amber-600 dark:text-amber-400' },
-        offline: { text: '⚠️ Offline/Local', short: '⚠️', cls: 'text-slate-500 dark:text-slate-400' }
+        blocked: { text: '⚠️ Armazenamento bloqueado', short: '⚠️', cls: 'text-rose-600 dark:text-rose-400' }
       };
-      const cfg = map[status] || map.offline;
+      const cfg = map[status] || map.blocked;
       if (desktopEl) {
         desktopEl.textContent = cfg.text;
         desktopEl.className = `font-semibold ${cfg.cls}`;
@@ -765,47 +864,60 @@
       }
     }
 
-    async function persistToCloudNow() {
-      if (!currentUser || !plannerDocRef) {
-        setSyncStatus('offline');
-        return;
+    function saveToLocalStorage() {
+      if (!localStorageAvailable) return false;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (e) {
+        console.error('Erro ao salvar no localStorage:', e);
+        return false;
       }
+    }
+
+    async function persistToCloudNow() {
+      if (!cloudReady || !currentUser || !plannerDocRef) return;
       setSyncStatus('saving');
       try {
         await setDoc(plannerDocRef, {
           payload: JSON.stringify(state),
           updatedAt: Date.now()
         }, { merge: true });
-        setSyncStatus('synced');
+        setSyncStatus('cloud');
       } catch (err) {
         console.error('Erro ao salvar na nuvem:', err);
-        setSyncStatus('offline');
+        setSyncStatus(localStorageAvailable ? 'local' : 'blocked');
       }
     }
 
     function saveState(debounced = false) {
+      const localOk = saveToLocalStorage();
       updateGlobalProgressUI();
-      if (!currentUser || !plannerDocRef) {
-        setSyncStatus('offline');
-        return;
-      }
-      if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
-      if (debounced) {
-        setSyncStatus('saving');
-        saveDebounceTimer = setTimeout(() => {
+
+      if (hasFirebaseEnv && cloudReady && currentUser && plannerDocRef) {
+        if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+        if (debounced) {
+          setSyncStatus('saving');
+          saveDebounceTimer = setTimeout(() => {
+            persistToCloudNow();
+          }, 600);
+        } else {
           persistToCloudNow();
-        }, 600);
+        }
       } else {
-        persistToCloudNow();
+        setSyncStatus(localOk ? 'local' : 'blocked');
       }
     }
 
     async function initCloudSync() {
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+        hasFirebaseEnv = false;
+        setSyncStatus(localStorageAvailable ? 'local' : 'blocked');
+        return;
+      }
+
+      hasFirebaseEnv = true;
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          setSyncStatus('offline');
-          return;
-        }
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
         const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
@@ -821,16 +933,16 @@
 
         currentUser = auth.currentUser;
         if (!currentUser) {
-          setSyncStatus('offline');
+          setSyncStatus(localStorageAvailable ? 'local' : 'blocked');
           return;
         }
 
-        // Regra 1: Caminho estrito /artifacts/{appId}/users/{userId}/{collectionName}/{docId}
+        // Regra 1: Caminho estrito /artifacts/{appId}/users/{uid}/planner/state
         const userId = currentUser.uid;
-        plannerDocRef = doc(db, 'artifacts', appId, 'users', userId, 'planner_state', 'main');
+        plannerDocRef = doc(db, 'artifacts', appId, 'users', userId, 'planner', 'state');
 
-        // Escuta em tempo real com callback de erro obrigatório
-        unsubscribeSnapshot = onSnapshot(
+        // Escuta em tempo real com callback de erro obrigatório; só libera gravação após 1º snapshot
+        onSnapshot(
           plannerDocRef,
           (snap) => {
             if (snap.exists()) {
@@ -838,28 +950,28 @@
               if (data && data.payload) {
                 try {
                   const parsed = JSON.parse(data.payload);
-                  isRemoteSyncing = true;
-                  state = { ...getDefaultState(), ...parsed };
+                  state = mergeWithDefaults(parsed);
+                  saveToLocalStorage();
                   applyTheme();
                   renderNav();
                   renderMain();
                   updateGlobalProgressUI();
-                  isRemoteSyncing = false;
                 } catch (parseErr) {
                   console.error('Erro ao ler dados da nuvem:', parseErr);
                 }
               }
             }
-            setSyncStatus('synced');
+            cloudReady = true;
+            setSyncStatus('cloud');
           },
           (err) => {
             console.error('Erro no listener Firestore:', err);
-            setSyncStatus('offline');
+            setSyncStatus(localStorageAvailable ? 'local' : 'blocked');
           }
         );
       } catch (err) {
         console.error('Erro ao inicializar nuvem:', err);
-        setSyncStatus('offline');
+        setSyncStatus(localStorageAvailable ? 'local' : 'blocked');
       }
     }
 
@@ -1112,9 +1224,10 @@
       const syllabusPct = getWeightedSyllabusPct();
       const daysClasses = getDaysUntil(CLASSES_RETURN_STR);
       const daysEdital = getDaysUntil(EDITAL_FORECAST_STR);
+      const pendingErrors = (state.errorLog || []).filter(e => e.status !== 'mastered').length;
 
       el.innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Cronograma</p>
             <p class="font-display font-extrabold text-lg text-slate-900 dark:text-white mt-0.5">${stats.completedDays}/84d <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">(${stats.pct}%)</span></p>
@@ -1127,11 +1240,15 @@
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Sequência</p>
             <p class="font-display font-extrabold text-lg text-amber-500 mt-0.5">🔥 ${stats.maxStreak} dias</p>
           </div>
+          <button onclick="setTab('erros')" class="text-left bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-rose-300 dark:hover:border-rose-700 px-4 py-3 shadow-sm transition-colors">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Erros Pendentes</p>
+            <p class="font-display font-extrabold text-lg ${pendingErrors > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'} mt-0.5">🧠 ${pendingErrors}</p>
+          </button>
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Aulas UFPA (15/03)</p>
             <p class="font-display font-extrabold text-lg text-slate-900 dark:text-white mt-0.5">${daysClasses} dias</p>
           </div>
-          <div class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Prev. Edital (04/08)</p>
             <p class="font-display font-extrabold text-lg text-indigo-600 dark:text-indigo-400 mt-0.5">${daysEdital} dias</p>
           </div>
@@ -1180,6 +1297,7 @@
       { id: 'cronograma', label: 'Cronograma (12 Sem)', short: '12 Sem', icon: '🗓️' },
       { id: 'edital', label: 'Edital Verticalizado', short: 'Edital', icon: '🎯' },
       { id: 'et1_et3', label: 'ET1, Portfólio & ET3', short: 'ET1/ET3', icon: '🚀' },
+      { id: 'erros', label: 'Caderno de Erros', short: 'Erros', icon: '🧠' },
       { id: 'simulados', label: 'Simulados & Dados', short: 'Simulados', icon: '📊' }
     ];
 
@@ -1230,6 +1348,7 @@
       else if (state.activeTab === 'cronograma') container.innerHTML = renderCronogramaTab();
       else if (state.activeTab === 'edital') container.innerHTML = renderEditalTab();
       else if (state.activeTab === 'et1_et3') container.innerHTML = renderEt1Et3Tab();
+      else if (state.activeTab === 'erros') container.innerHTML = renderErrosTab();
       else if (state.activeTab === 'simulados') container.innerHTML = renderSimuladosTab();
 
       if (state.activeTab === 'hoje') renderTimerDisplay();
@@ -1301,13 +1420,16 @@
                   <div class="h-full ${comp.pct === 100 ? 'bg-emerald-500' : 'bg-indigo-600'} rounded-full transition-all duration-300" style="width: ${comp.pct}%"></div>
                 </div>
               </div>
-              <div class="flex items-center justify-between sm:justify-end gap-3">
-                <div class="text-left sm:text-right">
+              <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+                <div class="text-left sm:text-right mr-1">
                   <p class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Volta às aulas UFPA</p>
                   <p class="text-sm font-bold text-slate-800 dark:text-slate-200">Faltam ${diffDays} dias</p>
                 </div>
-                <button onclick="copyDayPrompt(${day.index})" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors flex items-center gap-1.5">
-                  <span>✨</span> Prompt do Dia
+                <button onclick="copyDayPrompt(${day.index}, true)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors flex items-center gap-1.5" title="Copia o prompt do dia já incluindo seus erros pendentes">
+                  <span>✨</span> Prompt do Dia + Erros
+                </button>
+                <button onclick="setTab('erros')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60 transition-colors flex items-center gap-1">
+                  <span>+</span> Registrar erro
                 </button>
               </div>
             </div>
@@ -1429,7 +1551,7 @@
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
               <div class="flex items-center justify-between mb-2">
                 <h3 class="font-display font-bold text-base flex items-center gap-2"><span>📝</span> Anotações Rápidas do Dia</h3>
-                <span class="text-[11px] text-slate-400">Salvo na nuvem automaticamente</span>
+                <span class="text-[11px] text-slate-400">Salvo automaticamente</span>
               </div>
               <textarea oninput="updateDayNote('${day.dateStr}', this.value)" rows="4" placeholder="Anote dúvidas, fórmulas, comandos ou aprendizados de hoje..." class="flex-1 w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none resize-none">${escapeHtml(state.dayNotes[day.dateStr] || '')}</textarea>
             </div>
@@ -1866,7 +1988,146 @@
       `;
     }
 
-    // --- ABA 5: SIMULADOS & DESEMPENHO ---
+    // --- ABA 5: CADERNO DE ERROS ---
+    function renderErrosTab() {
+      const allErrors = state.errorLog || [];
+      const totalCount = allErrors.length;
+      const pendingCount = allErrors.filter(e => e.status !== 'mastered').length;
+      const masteredCount = allErrors.filter(e => e.status === 'mastered').length;
+
+      const fStatus = state.errorFilterStatus || 'all';
+      const fSubject = state.errorFilterSubject || 'all';
+
+      const filtered = allErrors.filter(e => {
+        const matchStatus = fStatus === 'all' || (fStatus === 'pending' && e.status !== 'mastered') || (fStatus === 'mastered' && e.status === 'mastered');
+        const matchSubject = fSubject === 'all' || e.subject === fSubject;
+        return matchStatus && matchSubject;
+      });
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Cabeçalho e Ação Principal -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display font-extrabold text-2xl text-slate-900 dark:text-white">🧠 Caderno de Erros</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Sua memória permanente de pegadinhas e regras de ouro para revisões cirúrgicas com o Gemini.</p>
+            </div>
+            <button onclick="copyPendingErrorsPrompt()" class="shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors flex items-center justify-center gap-2">
+              <span>📋</span> Copiar Erros Pendentes para o Gemini
+            </button>
+          </div>
+
+          <!-- Contadores -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Registrado</p>
+              <p class="font-display font-extrabold text-2xl text-slate-900 dark:text-white mt-0.5">${totalCount}</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pendentes de Revisão</p>
+              <p class="font-display font-extrabold text-2xl text-rose-600 dark:text-rose-400 mt-0.5">${pendingCount}</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Dominados</p>
+              <p class="font-display font-extrabold text-2xl text-emerald-600 dark:text-emerald-400 mt-0.5">${masteredCount}</p>
+            </div>
+          </div>
+
+          <!-- Formulário Rápido de Novo Erro -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">➕ Registrar Novo Erro / Pegadinha</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Matéria</label>
+                <select id="err-subject" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+                  ${ERROR_SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Origem / Dia</label>
+                <input id="err-origin" type="text" placeholder="Ex.: Dia 6, Prova 2024 Q14" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">O que errei / Pegadinha</label>
+                <textarea id="err-mistake" rows="2" placeholder="Descreva o deslize ou pegadinha encontrada..." class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Como resolver certo / Regra de ouro</label>
+                <textarea id="err-rule" rows="2" placeholder="Qual a regra exata para nunca mais errar isso?" class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button onclick="addErrorEntry()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">Salvar no Caderno</button>
+            </div>
+          </div>
+
+          <!-- Filtros -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              ${[
+                { id: 'all', label: 'Todos' },
+                { id: 'pending', label: '⚠️ Pendentes' },
+                { id: 'mastered', label: '✅ Dominados' }
+              ].map(btn => `
+                <button onclick="setErrorFilter('status', '${btn.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                  fStatus === btn.id
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }">${btn.label}</button>
+              `).join('')}
+            </div>
+            <select onchange="setErrorFilter('subject', this.value)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all" ${fSubject === 'all' ? 'selected' : ''}>Todas as Matérias</option>
+              ${ERROR_SUBJECTS.map(s => `<option value="${s}" ${fSubject === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+
+          <!-- Lista de Erros -->
+          <div class="space-y-3">
+            ${filtered.length === 0 ? `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                Nenhum erro encontrado para os filtros selecionados.
+              </div>
+            ` : filtered.map(err => {
+              const isMastered = err.status === 'mastered';
+              return `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border ${isMastered ? 'border-emerald-200 dark:border-emerald-800/60' : 'border-slate-200 dark:border-slate-800'} p-5 shadow-sm space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${escapeHtml(err.subject)}</span>
+                      <span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(err.origin || 'Geral')}</span>
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">🔁 ${err.reviews || 0} revisão(ões)</span>
+                    </div>
+                    <button onclick="toggleErrorStatus('${err.id}')" class="px-3 py-1 rounded-xl text-xs font-bold transition-colors ${
+                      isMastered
+                        ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900'
+                        : 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900'
+                    }">${isMastered ? 'Dominado ✅' : 'Pendente ⚠️'}</button>
+                  </div>
+
+                  <div class="space-y-2 text-sm">
+                    <p class="font-semibold text-slate-900 dark:text-white"><span class="text-rose-500">Pegadinha:</span> ${escapeHtml(err.mistake)}</p>
+                    <p class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-300"><strong class="text-emerald-600 dark:text-emerald-400">Regra de ouro:</strong> ${escapeHtml(err.rule)}</p>
+                  </div>
+
+                  <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button onclick="incrementErrorReview('${err.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 transition-colors">+1 Revisão</button>
+                      <button onclick="copySingleErrorPrompt('${err.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 transition-colors">📋 Treinar este erro no Gemini</button>
+                    </div>
+                    <button onclick="deleteErrorEntry('${err.id}')" class="text-xs font-semibold text-rose-500 hover:text-rose-600 px-2 py-1">Remover</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- ABA 6: SIMULADOS & DESEMPENHO ---
     function renderSimuladosTab() {
       const simPoints = state.simulados.map(sim => {
         const pts = (sim.scores.ing * 3) + (sim.scores.log * 2) + (sim.scores.lin * 2) + (sim.scores.cal * 2) + (sim.scores.ia * 1);
@@ -1946,11 +2207,11 @@
             </div>
           </div>
 
-          <!-- Backup de Dados (Nuvem + JSON) -->
+          <!-- Backup de Dados (Híbrido + JSON) -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">💾 Backup & Sincronização (Nuvem + JSON)</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Seu progresso é salvo automaticamente na nuvem. Use Importar JSON para migrar um backup antigo e enviá-lo para a nuvem.</p>
+              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">💾 Backup & Sincronização (Nuvem / Navegador + JSON)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Seu progresso é salvo automaticamente no navegador (e na nuvem quando disponível). Use Importar JSON para migrar backups entre Windows e Ubuntu.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="exportBackup()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-opacity">⬇️ Exportar JSON</button>
@@ -2049,19 +2310,113 @@
     function copyBlockPrompt(dayIdx, blockKey) {
       const day = ALL_DAYS[dayIdx];
       const b = day[blockKey];
-      const prompt = `Bora pro estudo de hoje (${day.dayName}, ${formatDateBR(day.dateStr)} — Semana ${day.week}/12, ${day.phaseName})!\n\nQuero focar no ${blockKey === 'b1' ? 'Bloco 1' : 'Bloco 2'} (${b.tag}): "${b.title}".\nTarefas previstas:\n- ${b.tasks.join('\n- ')}\n\nMe passe uma explicação direta dos fundamentos, depois exercícios/desafios no nível do processo seletivo do LASSE/UFPA (foco em IA) e corrija minhas respostas.`;
+      const tagLower = (b.tag || '').toLowerCase();
+      const relatedErrors = (state.errorLog || []).filter(e => {
+        if (e.status === 'mastered') return false;
+        const sub = e.subject.toLowerCase();
+        return tagLower.includes(sub.split(' ')[0]) || sub.includes(tagLower.split(' ')[0]);
+      });
+
+      let prompt = `Bora pro estudo de hoje (${day.dayName}, ${formatDateBR(day.dateStr)} — Semana ${day.week}/12, ${day.phaseName})!\n\nQuero focar no ${blockKey === 'b1' ? 'Bloco 1' : 'Bloco 2'} (${b.tag}): "${b.title}".\nTarefas previstas:\n- ${b.tasks.join('\n- ')}\n`;
+      if (relatedErrors.length > 0) {
+        prompt += `\n⚠️ Erros pendentes relacionados no meu Caderno de Erros (inclua reforço nisso):\n`;
+        prompt += relatedErrors.map(e => `- [${e.subject} | ${e.origin}] ${e.mistake} → Regra: ${e.rule}`).join('\n') + '\n';
+      }
+      prompt += `\nMe passe uma explicação direta dos fundamentos, depois exercícios/desafios no nível do processo seletivo do LASSE/UFPA (foco em IA) e corrija minhas respostas.`;
       copyTextToClipboard(prompt, 'Prompt do bloco copiado! Cole no Gemini.');
     }
 
-    function copyDayPrompt(dayIdx) {
+    function copyDayPrompt(dayIdx, includeErrors = true) {
       const day = ALL_DAYS[dayIdx];
       let prompt = `Bora pro estudo completo de hoje (${day.dayName}, ${formatDateBR(day.dateStr)} — Semana ${day.week}/12, ${day.phaseName}) rumo à IC em IA no LASSE/UFPA!\n\n`;
       prompt += `Bloco 1 (${day.b1.tag}): ${day.b1.title}\n- ${day.b1.tasks.join('\n- ')}\n`;
       if (day.b2) {
         prompt += `\nBloco 2 (${day.b2.tag}): ${day.b2.title}\n- ${day.b2.tasks.join('\n- ')}\n`;
       }
+      if (includeErrors) {
+        const pending = (state.errorLog || []).filter(e => e.status !== 'mastered');
+        if (pending.length > 0) {
+          prompt += `\n🧠 Meus erros pendentes no Caderno de Erros (para revisar nos exercícios de hoje):\n`;
+          prompt += pending.map(e => `- [${e.subject} | ${e.origin}] ${e.mistake} → Regra: ${e.rule}`).join('\n') + '\n';
+        }
+      }
       prompt += `\nVamos começar pelo Bloco 1: me dê a teoria objetiva + primeiro exercício.`;
-      copyTextToClipboard(prompt, 'Prompt completo do dia copiado!');
+      copyTextToClipboard(prompt, 'Prompt do dia + erros pendentes copiado!');
+    }
+
+    // --- Ações do Caderno de Erros ---
+    function setErrorFilter(type, value) {
+      if (type === 'status') state.errorFilterStatus = value;
+      if (type === 'subject') state.errorFilterSubject = value;
+      saveState();
+      renderMain();
+    }
+
+    function addErrorEntry() {
+      const subject = document.getElementById('err-subject').value;
+      const origin = document.getElementById('err-origin').value.trim() || `Dia ${state.selectedDayIndex + 1}`;
+      const mistake = document.getElementById('err-mistake').value.trim();
+      const rule = document.getElementById('err-rule').value.trim();
+      if (!mistake || !rule) {
+        return showToast('Preencha o que você errou e a regra de ouro.', '⚠️');
+      }
+      state.errorLog = state.errorLog || [];
+      state.errorLog.unshift({
+        id: 'err_' + Date.now(),
+        subject,
+        origin,
+        mistake,
+        rule,
+        status: 'pending',
+        reviews: 0,
+        createdAt: formatDateISO(new Date())
+      });
+      saveState();
+      renderMain();
+      showToast('Erro salvo no Caderno de Erros!', '🧠');
+    }
+
+    function toggleErrorStatus(id) {
+      const item = (state.errorLog || []).find(e => e.id === id);
+      if (!item) return;
+      item.status = item.status === 'mastered' ? 'pending' : 'mastered';
+      saveState();
+      renderMain();
+      showToast(item.status === 'mastered' ? 'Marcado como Dominado!' : 'Movido para Pendente.', item.status === 'mastered' ? '✅' : '⚠️');
+    }
+
+    function incrementErrorReview(id) {
+      const item = (state.errorLog || []).find(e => e.id === id);
+      if (!item) return;
+      item.reviews = (item.reviews || 0) + 1;
+      saveState();
+      renderMain();
+      showToast(`Revisão #${item.reviews} registrada!`, '🔁');
+    }
+
+    function deleteErrorEntry(id) {
+      state.errorLog = (state.errorLog || []).filter(e => e.id !== id);
+      saveState();
+      renderMain();
+      showToast('Registro removido do Caderno de Erros.', '🗑️');
+    }
+
+    function copySingleErrorPrompt(id) {
+      const e = (state.errorLog || []).find(x => x.id === id);
+      if (!e) return;
+      const prompt = `Quero fazer uma revisão cirúrgica de um erro do meu Caderno de Erros (preparação LASSE/UFPA — IC em IA):\n\n- Matéria: ${e.subject} (${e.origin})\n- O que eu errei / Pegadinha: ${e.mistake}\n- Regra de ouro: ${e.rule}\n\nCrie 2 exercícios rápidos e traiçoeiros no nível da prova do LASSE mirando exatamente essa pegadinha, sem dar a resposta antes de eu tentar.`;
+      copyTextToClipboard(prompt, 'Erro copiado! Cole no Gemini para treinar.');
+    }
+
+    function copyPendingErrorsPrompt() {
+      const fSubject = state.errorFilterSubject || 'all';
+      const pending = (state.errorLog || []).filter(e => e.status !== 'mastered' && (fSubject === 'all' || e.subject === fSubject));
+      if (pending.length === 0) {
+        return showToast('Nenhum erro pendente para copiar neste filtro!', '✅');
+      }
+      const list = pending.map((e, i) => `${i + 1}. [${e.subject} | ${e.origin}] ${e.mistake}\n   Regra de ouro: ${e.rule}`).join('\n');
+      const prompt = `Atue como meu tutor para o processo seletivo de IC em IA do LASSE/UFPA.\n\nAqui estão os meus erros pendentes no Caderno de Erros:\n${list}\n\nMonte uma bateria cirúrgica de exercícios no nível da prova oficial do LASSE atacando exatamente esses pontos (sem mostrar o gabarito antes de eu responder).`;
+      copyTextToClipboard(prompt, `${pending.length} erro(s) pendente(s) copiados para o Gemini!`);
     }
 
     function selectScheduleWeek(w) {
@@ -2167,12 +2522,12 @@
       reader.onload = e => {
         try {
           const parsed = JSON.parse(e.target.result);
-          state = { ...getDefaultState(), ...parsed };
+          state = mergeWithDefaults(parsed);
           saveState();
           applyTheme();
           renderNav();
           renderMain();
-          showToast('Backup importado e sincronizado na nuvem!', '☁️');
+          showToast('Backup importado com sucesso!', '✅');
         } catch (err) {
           showToast('Arquivo JSON inválido.', '⚠️');
         }
@@ -2183,7 +2538,7 @@
     function confirmReset() {
       openModal(
         'Resetar todo o progresso?',
-        'Isso vai apagar suas marcações, anotações e simulados salvos na nuvem. Recomendamos exportar um backup JSON antes.',
+        'Isso vai apagar suas marcações, anotações, caderno de erros e simulados salvos. Recomendamos exportar um backup JSON antes.',
         () => {
           state = getDefaultState();
           saveState();
@@ -2205,19 +2560,27 @@
       setTopicMastery, updateFormula, togglePdfDoc, togglePortfolio,
       addArticle, removeArticle, updateInterview, copyInterviewPrompt,
       addNewSimulado, updateSimField, updateSimScore, deleteSimulado,
+      setErrorFilter, addErrorEntry, toggleErrorStatus, incrementErrorReview,
+      deleteErrorEntry, copySingleErrorPrompt, copyPendingErrorsPrompt,
       exportBackup, importBackup, confirmReset, closeModal
     });
 
     // =========================================================================
     // 9. INICIALIZAÇÃO
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
+    function bootstrapApp() {
       applyTheme();
       renderNav();
       renderMain();
       updateGlobalProgressUI();
       initCloudSync();
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
   </script>
 </body>
 </html>
