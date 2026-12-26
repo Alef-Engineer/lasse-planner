@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LASSE Planner — Rumo à IC em IA</title>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Ajustes sutis de scrollbar e animações */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Container Principal -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Sidebar Desktop (Fixa) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-30">
+      <!-- Logo / Cabeçalho -->
+      <div class="p-6 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-teal-500 flex items-center justify-center text-white font-display font-extrabold shadow-md shadow-indigo-500/20">
+            LP
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-lg leading-tight tracking-tight">LASSE Planner</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Rumo à IC em IA • UFPA</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegação -->
+      <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto" id="desktop-nav">
+        <!-- Renderizado via JS -->
+      </nav>
+
+      <!-- Rodapé da Sidebar: Resumo + Sync + Tema -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3.5 border border-slate-200/70 dark:border-slate-700/60">
+          <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+            <span class="text-slate-500 dark:text-slate-400">Modo Férias (84 dias)</span>
+            <span id="sidebar-progress-pct" class="text-indigo-600 dark:text-indigo-400">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div id="sidebar-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 flex items-center justify-between">
+            <span>Volta às aulas: 15/03/2027</span>
+            <span id="sidebar-hours" class="font-semibold text-slate-700 dark:text-slate-300">0h</span>
+          </p>
+          <div class="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400 font-medium">Nuvem</span>
+            <span id="sync-status-desktop" class="font-semibold text-slate-500 dark:text-slate-400">⏳ Conectando...</span>
+          </div>
+        </div>
+
+        <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span id="theme-icon-desktop">🌙</span>
+            <span id="theme-label-desktop">Modo Escuro</span>
+          </span>
+          <span class="text-xs px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Tema</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Header Mobile -->
+    <header class="lg:hidden sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-teal-500 flex items-center justify-center text-white font-display font-bold text-sm">
+          LP
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-base leading-none">LASSE Planner</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">IC em IA • UFPA</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="sync-status-mobile" class="text-[11px] font-semibold px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">⏳</span>
+        <span id="mobile-progress-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">0%</span>
+        <button onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" aria-label="Alternar tema">
+          <span id="theme-icon-mobile">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 lg:pl-72 pb-24 lg:pb-12">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+        <!-- Barra de KPIs Globais (sempre visível no topo) -->
+        <div id="global-kpi-bar" class="mb-6"></div>
+        <!-- Conteúdo da Aba Ativa -->
+        <div id="main-content">
+          <!-- Renderizado dinamicamente conforme a aba ativa -->
+        </div>
+      </div>
+    </main>
+
+    <!-- Barra de Navegação Inferior (Mobile) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 px-2 py-1.5">
+      <div class="grid grid-cols-5 gap-1" id="mobile-nav">
+        <!-- Renderizado via JS -->
+      </div>
+    </nav>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium border border-slate-700/50 dark:border-slate-200">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">Salvo com sucesso!</span>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação Customizado (sem usar confirm/alert nativos) -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 fade-in">
+      <h3 id="modal-title" class="font-display font-bold text-lg text-slate-900 dark:text-white">Confirmar ação</h3>
+      <p id="modal-desc" class="text-sm text-slate-600 dark:text-slate-400 mt-2"></p>
+      <div class="mt-6 flex justify-end gap-2.5">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Cancelar</button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition-colors">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONSTANTES E DADOS DO PLANO (12 SEMANAS: 21/12/2026 a 14/03/2027)
+    // =========================================================================
+    const START_DATE_STR = '2026-12-21'; // Segunda-feira, Dia 1
+    const CLASSES_RETURN_STR = '2027-03-15'; // Volta às aulas UFPA
+    const EDITAL_FORECAST_STR = '2027-08-04'; // Previsão de abertura de inscrições LASSE 2027
+
+    const PHASES = [
+      { id: 1, name: 'Fase 1 — Base Nova', weeks: [1, 2, 3, 4], range: '21/12 a 17/01', color: 'indigo', desc: 'Fechar Cálculo (TFC, derivadas parciais, gradiente, integrais duplas), Álgebra Linear (det geral/Laplace 4x4 e inversa 3x3), Linux/Git essenciais, 4 pilares de IA (com semi-supervisionado e pré-processamento completo) e Lattes.' },
+      { id: 2, name: 'Fase 2 — Aprofundamento & Portfólio', weeks: [5, 6, 7, 8], range: '18/01 a 14/02', color: 'teal', desc: 'Subir nível de Linux/Git, Python + Big O, algoritmos clássicos de IA, refatorar SMS Spam Classifier, containerizar com Docker e rascunhar Carta (1 pág.).' },
+      { id: 3, name: 'Fase 3 — Diferencial de Pesquisa', weeks: [9, 10], range: '15/02 a 28/02', color: 'amber', desc: 'Velocidade em Álgebra Linear/Cálculo + log2, mini-projeto de IA + Sinais/Áudio (FFT + ML/PyTorch), leitura de artigos do LASSE e inglês (interpretação + comentário crítico).' },
+      { id: 4, name: 'Fase 4 — Pressão de Prova & Banca', weeks: [11, 12], range: '01/03 a 14/03', color: 'emerald', desc: 'Simulados fechados de 100 min (2024, 2025 e Inédito), revisão final do PDF único e rodadas completas de Entrevista ET3.' }
+    ];
+
+    // Datas especiais: ritmo reduzido, folgas compensadas e compensação de fim de semana (Caminho 2)
+    const HOLIDAY_DATES = new Set([
+      '2026-12-31', '2027-01-01',
+      '2027-02-08', '2027-02-09', '2027-02-10'
+    ]);
+    const COMPENSATED_REST_DATES = new Set(['2026-12-23', '2026-12-25']);
+    const WEEKEND_COMP_DATES = new Set(['2026-12-26', '2026-12-27']);
+
+    // Conteúdo detalhado e progressivo para cada uma das 12 semanas (0 = Seg ... 6 = Dom)
+    const WEEKLY_CURRICULUM = {
+      1: {
+        mon: {
+          b1: { tag: 'Cálculo', title: 'Revisão: Regra da Cadeia, Produto, Quociente & tanh(x)', dur: '1h30', tip: 'A derivada de tanh(x) caiu em 2024 ligada a backpropagation. Domine a manipulação algébrica rápida.', tasks: ['Revisar regras do produto, quociente e cadeia em funções compostas', 'Derivar f(x) = tanh(x) passo a passo até chegar em 1 - tanh²(x)', 'Resolver 5 exercícios rápidos de derivadas de 1 variável'] },
+          b2: { tag: 'Portfólio IA', title: 'Auditoria do GitHub e Planejamento do SMS Spam Classifier', dur: '1h', tip: 'Trate seu GitHub como vitrine técnica para os avaliadores do LASSE.', tasks: ['Revisar repositórios atuais e limpar arquivos soltos', 'Mapear melhorias no SMS Spam Classifier (K-Fold, métricas, sem data leakage)', 'Criar lista de issues/tarefas do projeto'] }
+        },
+        tue: {
+          b1: { tag: 'IA (Específica)', focusEdital: true, title: 'Pilar 1: Tipos de Aprendizado (Sup., Não-Sup., Semi-Supervisionado e Reforço)', dur: '1h30', tip: 'Ponto de Atenção do Edital: o edital cobra explicitamente aprendizado semi-supervisionado, mesmo não tendo caído em 2025.', tasks: ['Estudar diferenças entre supervisionado, não-supervisionado, semi-supervisionado e por reforço', 'Classificar 6 cenários reais (incluindo poucos dados rotulados + muitos sem rótulo)', 'Escrever mini-discursiva (10 linhas) explicando semi-supervisionado e RL em redes'] },
+          b2: { tag: 'Linux & Git', title: 'Fundamentos de Shell e Comandos Essenciais no Ubuntu', dur: '1h', tip: 'Pratique direto no terminal do Ubuntu sem olhar cola.', tasks: ['Revisar o conceito de Shell e comandos pwd, ls -la, cd, mkdir, cp -r', 'Praticar redirecionamento e pipes básicos com cat e grep', 'Configurar git config global e inspecionar o arquivo ~/.gitconfig'] }
+        },
+        wed: {
+          b1: { tag: 'Folga Compensada', title: 'Descanso Estratégico', dur: 'Livre', tip: 'Folga estratégica após a maratona do Dia 2. Os estudos seguem normalmente sem atrasar a Semana 2.', tasks: ['Descansar e recarregar as energias para manter a consistência nas 12 semanas'] }
+        },
+        thu: {
+          b1: { tag: 'Lógica & Python', focusEdital: true, title: 'Pseudocódigo, Busca Binária e Algoritmos em Python', dur: '1h30', tip: 'Ponto de Atenção do Edital: além de pseudocódigo, treine fatiamento e fluxo em Python puro.', tasks: ['Revisar diferença entre for e while e propriedades de sub-rotinas', 'Fazer teste de mesa manual da Busca Binária (contando iterações e piso)', 'Resolver 3 exercícios de fluxo de execução em Python (fatiamento de listas e loops)'] },
+          b2: { tag: 'Docker (ET1)', title: 'Conceitos de Containers vs Máquinas Virtuais (VMs)', dur: '1h', tip: 'Docker é citado como anexo opcional no edital e também cai em conceitos gerais. Apoio opcional: Mini-Curso Docker do LASSE no YouTube.', tasks: ['Entender diferença entre compartilhamento de kernel (Docker) e SO completo (VM)', 'Instalar/verificar Docker Engine no Ubuntu', 'Rodar o primeiro container de teste (hello-world e python:slim)'] }
+        },
+        fri: {
+          b1: { tag: 'Folga Compensada', title: 'Natal em Família (Compensado no Fim de Semana 26 e 27/12)', dur: 'Livre', tip: 'Pausa estratégica de Natal. O conteúdo foi redistribuído no Caminho 2 entre sábado (26/12) e domingo (27/12) para entrar segunda 100% zerado na Semana 2.', tasks: ['Aproveitar o Natal e descansar bem para o fechamento da Semana 1 no fim de semana'] }
+        },
+        sat: {
+          b1: { tag: 'Álgebra Linear & Inglês', focusEdital: true, title: 'Matrizes, Determinantes (Sarrus 3x3 / Laplace 4x4) + Abstract IEEE #1', dur: '1h50', tip: 'Compensação Caminho 2 (Manhã + Fechamento): faça Álgebra Linear com a cabeça fresca e feche com 15 min de tradução + interpretação.', tasks: ['Revisar multiplicação de matrizes e matriz transposta (H·Hᵀ)', 'Calcular 4 determinantes 3x3 à mão por Sarrus cronometrando o tempo', 'Praticar propriedades de determinante e 2 determinantes 4x4 com zeros usando Laplace', 'Traduzir o abstract da Prova LASSE 2018/1 (5G Network Architecture) em 15 min e responder 3 perguntas de interpretação'] },
+          b2: { tag: 'IA (Específica)', focusEdital: true, title: 'Pilar 2: Pré-processamento Completo (Ausentes, Encoding, Outliers, Min-Max, Z-Score)', dur: '1h30', tip: 'Ponto de Atenção do Edital: domine o "etc." do pré-processamento e nunca vaze dados (Data Leakage).', tasks: ['Diferenciar Min-Max [0,1] de Z-score e estudar tratamento de valores ausentes e outliers', 'Revisar encoding de variáveis categóricas (One-Hot vs Label Encoding) e redução de dimensionalidade', 'Escrever mini-discursiva explicando Data Leakage no pré-processamento e como evitar'] }
+        },
+        sun: {
+          b1: { tag: 'Provas Antigas', title: 'Bloco Prático: Questões Básicas da Prova 2024 (Q2 a Q11)', dur: '1h15', tip: 'Faça sem consulta e sem rodar código no PC.', tasks: ['Resolver Q2 a Q6 de Lógica/Pseudocódigo da Prova 2024', 'Resolver Q7 a Q11 de Git/Linux/IDE da Prova 2024', 'Conferir respostas com o gabarito oficial'] },
+          b2: { tag: 'ET1, ET3 & Revisão', title: 'Currículo Lattes + Inglês B2 + Simulação ET3 #1 & Autópsia', dur: '1h45', tip: 'Fechamento da Semana 1 (Caminho 2): finalize Lattes/B2, treine o pitch de 2 min da ET3 e entre segunda-feira 100% zerado na Semana 2.', tasks: ['Cadastrar/atualizar graduação UFPA, olimpíadas (OBMEP, OPEF, OBEF, ONEE) e projetos no Lattes + auditar certificado Inglês B2', 'Criar pasta organizada no PC para os documentos do PDF único e ativar radar de minicursos LASSE', 'Treinar resposta de 2 min ("Quem é você e por que o LASSE?") na aba ET3 e fazer autópsia de erros da Prova 2024', 'Atualizar o Edital Verticalizado com o progresso da Semana 1 e ajustar metas da Semana 2'] }
+        }
+      },
+      2: {
+        mon: {
+          b1: { tag: 'Cálculo', title: 'Pontos Críticos e Otimização (Polinomial e Trigonométrica)', dur: '1h30', tip: 'Atenção aos pontos onde a derivada não existe (como x=0 em expoentes fracionários).', tasks: ['Revisar definição de pontos críticos: f\'(x)=0 ou f\'(x) inexistente', 'Resolver questão estilo 2024 (expoentes fracionários) e 2025 (antena S(θ))', 'Praticar teste da derivada primeira para máximo e mínimo'] },
+          b2: { tag: 'Portfólio IA', title: 'Documentação Técnica da Calculadora Acessível (ESP32-S3)', dur: '1h', tip: 'Conectar programação, hardware e acessibilidade chama muita atenção na entrevista.', tasks: ['Estruturar README.md técnico do projeto ESP32-S3 (arquitetura, MCP23017, MAX98357A)', 'Documentar lógica de programação e fluxo de áudio/Braille', 'Subir código limpo e comentado no GitHub'] }
+        },
+        tue: {
+          b1: { tag: 'IA (Específica)', title: 'Pilar 3: Divisão Treino, Validação, Teste e Validação Cruzada', dur: '1h30', tip: 'Saiba diferenciar o papel de ajustar parâmetros (treino) vs hiperparâmetros (validação).', tasks: ['Estudar papel de Treino, Validação e Teste na generalização', 'Compreender K-Fold Cross-Validation e Stratified Split', 'Escrever discursiva: por que não podemos tunar hiperparâmetros no conjunto de teste?'] },
+          b2: { tag: 'Linux & Git', title: 'Busca de Arquivos e Texto: find, grep e locate', dur: '1h', tip: 'Memorize a diferença entre grep (conteúdo) e find (arquivos/diretórios).', tasks: ['Praticar find com -type f, -name e -iname no Ubuntu', 'Combinar cat/grep e grep -R para buscar padrões em arquivos', 'Criar um alias permanente no ~/.gitconfig (ex: st = status)'] }
+        },
+        wed: {
+          b1: { tag: 'Lógica & Python', title: 'Recursão, Pilha de Chamadas (Stack Overflow) e Estruturas Python', dur: '1h30', tip: 'Atenção a sets (não indexáveis) e iteração direta sobre elementos em Python.', tasks: ['Revisar caso base, passo recursivo e erro de Stack Overflow', 'Revisar listas, tuplas, dicionários e conjuntos (sets) em Python', 'Resolver questões de saída de código Python das provas 2018/3 e 2022/4'] },
+          b2: { tag: 'Docker (ET1)', title: 'Comandos Essenciais de Imagens e Containers', dur: '1h', tip: 'Pratique no terminal para ganhar fluência real.', tasks: ['Praticar docker run, ps, stop, rm, images, logs e exec -it', 'Entender mapeamento de portas (-p) e volumes (-v)', 'Anotar comandos principais no seu resumo de estudo'] }
+        },
+        thu: {
+          b1: { tag: 'Álgebra Linear', title: 'Matriz Inversa 2x2 e Introdução à Inversa 3x3', dur: '1h30', tip: 'Inverter matriz 3x3 por Gauss-Jordan exige organização para não errar sinal.', tasks: ['Revisar condição de inversibilidade (det ≠ 0)', 'Calcular 2 inversas 3x3 passo a passo por escalonamento (Gauss-Jordan)', 'Conferir o resultado multiplicando H · H⁻¹ = I'] },
+          b2: { tag: 'Inglês & LASSE', title: 'Abstract IEEE #2 + Mapeamento de Pesquisadores', dur: '1h', tip: 'Entender o vocabulário de 5G/ML (beamforming, scheduling, RL) agiliza a prova.', tasks: ['Traduzir o abstract da Prova LASSE 2024 (Tabular & Deep RL) em 15 min', 'Consultar Lattes/Google Scholar dos profs. Aldebaro Klautau, Ilan Correa e Adalbery Castro', 'Listar 3 temas de interesse real dentro do LASSE'] }
+        },
+        fri: {
+          b1: { tag: 'IA (Específica)', title: 'Pilar 4: Underfitting, Overfitting e Trade-off Viés-Variância', dur: '1h30', tip: 'Saiba diagnosticar ambos olhando erro de treino vs erro de validação.', tasks: ['Dominar conceitos de Alto Viés (Underfitting) e Alta Variância (Overfitting)', 'Listar técnicas de mitigação (regularização L1/L2, mais dados, early stopping, simplificação)', 'Escrever discursiva diagnosticando curvas de aprendizado'] },
+          b2: { tag: 'ET1 & Docs', title: 'Estruturação do Currículo Enxuto (Formato Livre)', dur: '1h', tip: 'Currículo de IC precisa ser limpo, de 1 a 2 páginas, destacando CRG, olimpíadas e projetos.', tasks: ['Montar estrutura do currículo destacando 2º lugar UFPA, CRG > 9 e inglês B2', 'Incluir seção de Projetos Técnicos com links clicáveis para o GitHub', 'Revisar ortografia e clareza visual'] }
+        },
+        sat: {
+          b1: { tag: 'Provas Antigas', title: 'Bloco Prático: Específica de IA da Prova 2024 (Q17 a Q20)', dur: '1h', tip: 'Resolva analisando por que cada alternativa errada está incorreta.', tasks: ['Resolver Q17 a Q20 de IA da Prova 2024 sem consulta', 'Conferir no gabarito oficial', 'Revisar estruturas de dados Python para CSV (Q19 de 2024)'] },
+          b2: { tag: 'Revisão', title: 'Consolidação das Semanas 1 e 2 (Festas)', dur: '45 min', tip: 'Recupere qualquer tarefa que ficou em ritmo reduzido no Natal/Ano Novo.', tasks: ['Revisar anotações das duas primeiras semanas', 'Atualizar checklists do Edital Verticalizado', 'Preparar ambiente para Derivadas Parciais na Semana 3'] }
+        },
+        sun: {
+          b1: { tag: 'Entrevista ET3', title: 'Simulação ET3 #2: Por que Engenharia + IA Aplicada?', dur: '30 min', tip: 'Conecte sua graduação em Engenharia da Computação com pesquisa científica.', tasks: ['Treinar resposta sobre seu interesse em IA aplicada a sinais/telecom', 'Salvar roteiro na aba ET3', 'Descanso total'] }
+        }
+      },
+      3: {
+        mon: {
+          b1: { tag: 'Cálculo', title: 'Derivadas Parciais e Vetor Gradiente (MSE & Backpropagation)', dur: '1h30', tip: 'Questão clássica de 2025: calcular ∂L/∂w₁ e ∂L/∂w₂ em um ponto (w₁, w₂).', tasks: ['Aprender cálculo de derivadas parciais mantendo outras variáveis constantes', 'Definir Vetor Gradiente ∇f(x,y) e sua interpretação geométrica (direção de maior crescimento)', 'Resolver 5 exercícios de gradiente, incluindo função Loss MSE L(w₁, w₂)'] },
+          b2: { tag: 'Portfólio IA', title: 'SMS Spam Classifier: Limpeza e Split Estratificado', dur: '1h15', tip: 'Garanta que o vectorizer (TF-IDF/CountVectorizer) seja ajustado APENAS no treino.', tasks: ['Criar branch de refatoração no repositório SMS Spam Classifier', 'Implementar divisão treino/validação/teste estratificada', 'Montar sklearn Pipeline para eliminar qualquer risco de Data Leakage'] }
+        },
+        tue: {
+          b1: { tag: 'IA (Específica)', focusEdital: true, title: 'Seleção de Atributos (Filter, Wrapper, Embedded, Variância) & PCA', dur: '1h30', tip: 'Ponto de Atenção do Edital: domine as 3 famílias de seleção de atributos além de baixa variância.', tasks: ['Estudar Filter (variância/correlação), Wrapper (RFE) e Embedded (L1/árvores)', 'Entender diferença entre Seleção de Atributos e Redução de Dimensionalidade (PCA)', 'Redigir discursiva sobre redução de variáveis sob restrição de hardware'] },
+          b2: { tag: 'Linux & Git', title: 'Git na Prática: Branches, Merge vs Rebase', dur: '1h', tip: 'Entenda visualmente a diferença no histórico de commits entre merge e rebase.', tasks: ['Criar repositório de teste no Ubuntu com 2 branches divergentes', 'Testar git merge (merge commit) vs git rebase (histórico linear)', 'Resolver um conflito simples de merge na mão'] }
+        },
+        wed: {
+          b1: { tag: 'Lógica & Python', focusEdital: true, title: 'Complexidade de Algoritmos (Big O de Laços e Recursões) + Python', dur: '1h30', tip: 'Ponto de Atenção do Edital: saiba calcular Big O de loops aninhados e recursões clássicas.', tasks: ['Revisar complexidades O(1), O(log n), O(n), O(n log n), O(n²) e O(2ⁿ)', 'Analisar Big O de 4 códigos em Python com laços aninhados e recursão', 'Fazer teste de mesa manual do Insertion Sort em um vetor pequeno'] },
+          b2: { tag: 'Docker (ET1)', title: 'Escrevendo seu Primeiro Dockerfile para Python', dur: '1h', tip: 'Entender camadas (FROM, WORKDIR, COPY, RUN, CMD) é o que importa.', tasks: ['Criar um Dockerfile mínimo para rodar um script Python', 'Fazer build da imagem (docker build -t ...) e executar', 'Entender boas práticas de .dockerignore'] }
+        },
+        thu: {
+          b1: { tag: 'Álgebra Linear', title: 'Sistemas Lineares e o Atalho H · s = r para Provas', dur: '1h30', tip: 'Em questões objetivas de s = H⁻¹r, testar H·s = r economiza até 6 minutos.', tasks: ['Resolver 2 sistemas 3x3 encontrando a inversa H⁻¹', 'Refazer os mesmos sistemas usando o atalho de multiplicação direta H·s = r', 'Comparar o tempo gasto entre os dois métodos'] },
+          b2: { tag: 'Inglês & LASSE', title: 'Abstract IEEE #3 + Glossário Técnico de IA/Telecom', dur: '1h', tip: 'Foco em termos como latency, throughput, baseline, deployment e generalization.', tasks: ['Traduzir o abstract da Prova LASSE 2025 (RAN Slicing & MARL) em 15 min', 'Criar glossário pessoal com 20 termos técnicos recorrentes nos abstracts', 'Checar novidades de eventos/minicursos do LASSE'] }
+        },
+        fri: {
+          b1: { tag: 'IA (Específica)', title: 'Métricas de Avaliação e Datasets Desbalanceados', dur: '1h30', tip: 'Acurácia engana quando 98% dos dados são de uma única classe!', tasks: ['Dominar Matriz de Confusão, Precision, Recall, F1-Score e ROC-AUC', 'Entender por que acurácia alta pode mascarar overfitting na classe majoritária', 'Escrever discursiva sobre detecção de doenças raras/fraudes com classes desbalanceadas'] },
+          b2: { tag: 'ET1 & Docs', title: 'Organização de Comprovantes e Checklist de Inscrição', dur: '1h', tip: 'Ausência de qualquer documento gera eliminação automática.', tasks: ['Listar todos os PDFs que comporão o arquivo único <NOME-DO-CANDIDATO>.pdf', 'Verificar como emitir comprovante de matrícula e histórico com CRG no SIGAA', 'Atualizar checklist da aba ET1 neste planner'] }
+        },
+        sat: {
+          b1: { tag: 'Provas Antigas', title: 'Bloco Prático: Cálculo da Prova 2024 (Q12 a Q16)', dur: '1h15', tip: 'Tente resolver sem calculadora, controlando o tempo (~5-6 min/questão).', tasks: ['Resolver Q12 (integral indefinida) e Q13 (energia de sinal com degrau)', 'Resolver Q14 (pontos críticos), Q15 (derivada cadeia) e Q16 (tanh)', 'Conferir no gabarito oficial'] },
+          b2: { tag: 'Revisão', title: 'Autópsia de Erros: Cálculo e Gradiente', dur: '45 min', tip: 'Identifique qual regra de derivação ou integração ainda trava você.', tasks: ['Refazer à mão qualquer questão errada da Prova 2024', 'Revisar fórmulas de integrais imediatas', 'Atualizar Edital Verticalizado'] }
+        },
+        sun: {
+          b1: { tag: 'Entrevista ET3', title: 'Simulação ET3 #3: Rotina e Disponibilidade de 20h Semanais', dur: '30 min', tip: 'A banca precisa confiar que você não vai abandonar o laboratório nas provas da UFPA.', tasks: ['Estruturar plano realista de como conciliar UFPA (CRG > 9) + 20h no LASSE', 'Registrar resposta na aba ET3', 'Descanso'] }
+        }
+      },
+      4: {
+        mon: {
+          b1: { tag: 'Cálculo', focusEdital: true, title: 'Teorema Fundamental do Cálculo (TFC), Energia de Sinal e Integrais Duplas', dur: '1h30', tip: 'Ponto de Atenção do Edital: TFC e integrais de mais de uma variável estão explícitos no edital!', tasks: ['Revisar as duas partes do Teorema Fundamental do Cálculo (TFC) e derivada de integral', 'Resolver 3 integrais impróprias de energia de sinal ∫₀^∞ [s(t)]² dt', 'Calcular 4 integrais duplas simples (ordem dx dy e dy dx em regiões retangulares)'] },
+          b2: { tag: 'Portfólio IA', title: 'SMS Spam Classifier: K-Fold e Comparação de Modelos', dur: '1h15', tip: 'Comparar Naive Bayes vs Logistic Regression/SVM com F1-Score eleva muito o nível.', tasks: ['Implementar StratifiedKFold (k=5) no pipeline', 'Comparar MultinomialNB com LogisticRegression usando Precision, Recall e F1', 'Gerar matriz de confusão e salvar gráficos limpos'] }
+        },
+        tue: {
+          b1: { tag: 'IA (Específica)', title: 'Revisão dos 4 Pilares + Discursiva Completa (Cenário Real)', dur: '1h30', tip: 'Estruture sempre em 3 blocos: Diagnóstico → Causa Técnica → Solução.', tasks: ['Revisar mapa mental completo dos 4 pilares de IA do edital', 'Resolver a Discursiva da Prova 2025 (manutenção preditiva com 30 amostras / LOOCV)', 'Comparar sua resposta com os critérios da banca (falta de teste independente, variância, soluções)'] },
+          b2: { tag: 'Linux & Git', title: 'Revisão Prática Fase 1: Terminal e Git Flow', dur: '1h', tip: 'Simule um fluxo real de projeto no Ubuntu.', tasks: ['Executar fluxo completo: init, branch, commit, merge, rebase, log --oneline', 'Praticar permissões básicas (ls -l) para preparar a Fase 2', 'Revisar comandos de cópia, movimentação e busca'] }
+        },
+        wed: {
+          b1: { tag: 'Lógica & Python', title: 'Estruturas de Dados: Array, Lista Ligada, Pilha e Fila', dur: '1h30', tip: 'Pilha é LIFO (Last-In, First-Out); Fila é FIFO (First-In, First-Out). Não confunda!', tasks: ['Comparar acesso por índice e inserção/remoção no meio: Array vs Lista Ligada', 'Revisar Pilha (LIFO) e Fila (FIFO) e suas aplicações', 'Resolver questões teóricas de V/F sobre estruturas de dados'] },
+          b2: { tag: 'Docker (ET1)', title: 'Preparando o AI Sentiment Dashboard para Containerização', dur: '1h', tip: 'Fixe as versões das bibliotecas no requirements.txt para builds reproduzíveis.', tasks: ['Revisar código e dependências do AI Sentiment Dashboard (Streamlit)', 'Gerar requirements.txt limpo e testar em venv local', 'Planejar o Dockerfile da aplicação Streamlit'] }
+        },
+        thu: {
+          b1: { tag: 'Álgebra Linear', title: 'Revisão Fase 1: Determinantes (3x3/4x4), Inversas e Matriz MIMO', dur: '1h30', tip: 'Domine o passo a passo de I + (ρ/N)H·Hᵀ antes de calcular o determinante.', tasks: ['Resolver 2 exercícios completos de cálculo de det(I + k·H·Hᵀ)', 'Resolver 1 determinante 4x4 com zeros usando Laplace e propriedades', 'Aprender estimativa rápida de log₂(x) usando potências de 2 (2⁸=256, 2¹⁰=1024)'] },
+          b2: { tag: 'Inglês & LASSE', focusEdital: true, title: 'Abstract IEEE #4 + Comentário Crítico em Inglês + Balanço Fase 1', dur: '1h', tip: 'Ponto de Atenção do Edital: em 2022 a prova pediu comentário em inglês sobre o abstract.', tasks: ['Traduzir o abstract da Prova LASSE 2022/4 (UAV Search & Rescue + DNN) em 15 min', 'Escrever um comentário crítico de 5 linhas EM INGLÊS resumindo a contribuição do artigo', 'Revisar todas as entregas obrigatórias da Fase 1'] }
+        },
+        fri: {
+          b1: { tag: 'IA (Específica)', title: 'Simuladinho Temático de IA (10 questões mistas)', dur: '1h30', tip: 'Teste sua retenção dos 4 pilares sem consultar anotações.', tasks: ['Resolver 8 questões objetivas de IA (2024 + 2025 + extras)', 'Escrever 1 discursiva inédita sobre Data Leakage em pré-processamento', 'Corrigir e anotar lacunas'] },
+          b2: { tag: 'ET1 & Docs', title: 'Fechamento Fase 1: Lattes e Planejamento da Carta', dur: '1h', tip: 'A Carta de Apresentação tem limite rigoroso de 1 página.', tasks: ['Conferir se o Currículo Lattes está 100% atualizado', 'Listar os 4 argumentos principais que entrarão na Carta de Apresentação', 'Checar abertura de minicursos do LASSE'] }
+        },
+        sat: {
+          b1: { tag: 'Provas Antigas', title: 'Mini-Simulado Fase 1 (12 questões em 60 min)', dur: '1h', tip: 'Sinta o ritmo de 5 minutos por questão.', tasks: ['Selecionar 3 de Lógica, 3 de Linux/Git, 3 de Cálculo/AL e 3 de IA', 'Resolver em 60 minutos cronometrados sem calculadora', 'Calcular taxa de acerto por bloco'] },
+          b2: { tag: 'Revisão', title: 'Fechamento da Fase 1 & Ajuste para Fase 2', dur: '1h', tip: 'Na Fase 2 o nível técnico de Linux, ED e Portfólio sobe.', tasks: ['Fazer autópsia dos erros do Mini-Simulado', 'Atualizar o Edital Verticalizado', 'Revisar metas da Fase 2'] }
+        },
+        sun: {
+          b1: { tag: 'Entrevista ET3', title: 'Simulação ET3 #4: Defesa Técnica do SMS Spam Classifier', dur: '30 min', tip: 'Prepare-se para explicar por que escolheu cada métrica e como evitou overfitting.', tasks: ['Ensaiar explicação técnica de 2 minutos sobre o projeto refatorado', 'Responder: "Como você lidou com classes desbalanceadas?"', 'Descanso'] }
+        }
+      },
+      5: {
+        mon: {
+          b1: { tag: 'Cálculo', title: 'Aprofundamento: Derivadas Parciais, Gradiente e Regra da Cadeia', dur: '1h30', tip: 'Foco em funções compostas de 2 ou 3 variáveis usadas em otimização.', tasks: ['Resolver 6 exercícios de gradiente em funções de perda (MSE, MAE suave, quadráticas)', 'Revisar otimização de funções trigonométricas no intervalo [0, 2π]', 'Resolver Q12 e Q14 da Prova LASSE 2025'] },
+          b2: { tag: 'Portfólio IA', title: 'Finalização do SMS Spam Classifier no GitHub', dur: '1h15', tip: 'Um README com gráficos, tabela de métricas e instruções de execução vale ouro.', tasks: ['Finalizar notebooks/scripts limpos e modularizados', 'Escrever README.md completo (problema, metodologia, prevenção de leakage, resultados)', 'Fazer merge da branch e publicar no GitHub'] }
+        },
+        tue: {
+          b1: { tag: 'IA (Específica)', title: 'Algoritmos Clássicos: Decision Tree, Random Forest e Naive Bayes', dur: '1h30', tip: 'Em 2024 caiu definição formal de Decision Tree (nós internos, ramos, folhas).', tasks: ['Estudar funcionamento, vantagens e riscos de overfitting em Decision Trees', 'Revisar Random Forest (bagging) e Naive Bayes (probabilístico)', 'Escrever mini-discursiva comparando Decision Tree vs Random Forest'] },
+          b2: { tag: 'Linux & Git', title: 'Permissões Avançadas: chmod (octal/simbólico) e chown -R', dur: '1h', tip: 'Questão certa de nível 2025: 750 = u=rwx, g=rx, o=---.', tasks: ['Dominar tabela octal (r=4, w=2, x=1) e combinações 755, 750, 640, 600', 'Praticar chmod -R e chown -R usuario:grupo no Ubuntu', 'Resolver Q8 da Prova LASSE 2025'] }
+        },
+        wed: {
+          b1: { tag: 'Lógica & Python', title: 'Tabela Hash (O(1)) e Árvore Binária de Busca (BST)', dur: '1h30', tip: 'Caíram diretamente na Q4 da Prova 2025.', tasks: ['Estudar Tabela Hash (função hash, colisões, complexidade média O(1))', 'Estudar propriedade da BST (esquerda < nó < direita) e busca O(log n)', 'Resolver Q3 e Q4 da Prova LASSE 2025'] },
+          b2: { tag: 'Docker (ET1)', title: 'Containerizando o AI Sentiment Dashboard (Streamlit)', dur: '1h15', tip: 'Expor a porta 8501 corretamente no Dockerfile e no comando docker run.', tasks: ['Escrever Dockerfile funcional para o AI Sentiment Dashboard', 'Buildar imagem e rodar localmente acessando via navegador', 'Documentar comandos Docker no README do repositório'] }
+        },
+        thu: {
+          b1: { tag: 'Álgebra Linear', title: 'Questões Reais LASSE 2025: MIMO Inversa e Capacidade', dur: '1h30', tip: 'Treine resolver Q15 e Q16 de 2025 dentro do tempo de prova.', tasks: ['Resolver Q15 da Prova 2025 (s = H⁻¹r) pelo método completo e pelo atalho H·s = r', 'Resolver Q16 da Prova 2025 (Capacidade MIMO com det 3x3 e log₂)', 'Cronometrar e registrar tempo gasto'] },
+          b2: { tag: 'Inglês & LASSE', title: 'Abstract IEEE #5 + Leitura Rápida de Página de Projetos', dur: '1h', tip: 'Atenção a falsos cognatos técnicos em inglês.', tasks: ['Traduzir um abstract recente do IEEE sobre Machine Learning em 5G/6G em 15 min', 'Selecionar 3 artigos do grupo do Prof. Aldebaro Klautau ou Ilan Correa para a Fase 3', 'Checar radar de minicursos do LASSE'] }
+        },
+        fri: {
+          b1: { tag: 'IA (Específica)', title: 'Algoritmos Clássicos: K-Means e SVM', dur: '1h30', tip: 'Diferencie bem K-Means (não-supervisionado) de classificadores supervisionados.', tasks: ['Estudar K-Means (centróides, escolha do K, método do cotovelo)', 'Estudar intuição do SVM (margem máxima, hiperplano, kernel trick)', 'Escrever discursiva: quando usar K-Means vs aprendizado supervisionado?'] },
+          b2: { tag: 'ET1 & Docs', title: 'Rascunho v1 da Carta de Apresentação (Parte 1)', dur: '1h', tip: 'Foco em 3 pilares: quem você é (provas de capacidade), por que o LASSE e o que você agrega.', tasks: ['Escrever parágrafo 1 (trajetória UFPA, CRG, olimpíadas, base técnica)', 'Escrever parágrafo 2 (projetos práticos de IA e ESP32-S3)', 'Manter o texto direto e sem clichês'] }
+        },
+        sat: {
+          b1: { tag: 'Provas Antigas', title: 'Bloco Prático: Lógica e Linux da Prova 2025 (Q2 a Q11)', dur: '1h15', tip: 'A prova de 2025 é o melhor espelho do nível atual.', tasks: ['Resolver Q2 a Q6 (Lógica/Pseudocódigo/Matriz) da Prova 2025', 'Resolver Q7 a Q11 (Git/Linux) da Prova 2025', 'Conferir no gabarito oficial'] },
+          b2: { tag: 'Revisão', title: 'Autópsia de Erros: Prova 2025 (Parte 1)', dur: '45 min', tip: 'Refaça os testes de mesa que demoraram mais de 4 minutos.', tasks: ['Revisar cada erro de sintaxe Linux/Git', 'Refazer Q5 e Q6 de 2025 (carrinho e matriz de vizinhos)', 'Atualizar Edital Verticalizado'] }
+        },
+        sun: {
+          b1: { tag: 'Entrevista ET3', title: 'Simulação ET3 #5: Explicando Docker e o AI Sentiment Dashboard', dur: '30 min', tip: 'Mostrar que você sabe empacotar uma aplicação de IA em Docker passa maturidade de engenharia.', tasks: ['Treinar explicação de 2 min sobre o dashboard e por que usar Docker', 'Salvar roteiro na aba ET3', 'Descanso'] }
+        }
+      },
+      6: {
+        mon: {
+          b1: { tag: 'Cálculo', title: 'Integrais Impróprias de Energia e Integrais Duplas', dur: '1h30', tip: 'Resolva Q13 de 2025 (DAC s(t)=3e⁻²ᵗ) e variações.', tasks: ['Resolver Q13 da Prova 2025 e 3 variações de energia de sinal exponencial/degrau', 'Praticar 4 exercícios de integrais duplas (ordem dx dy e dy dx)', 'Revisar tabela de primitivas essenciais'] },
+          b2: { tag: 'Portfólio IA', title: 'Polimento Docker + Push do AI Sentiment Dashboard', dur: '1h', tip: 'Inclua print da interface e comando único de execução no README.', tasks: ['Testar build limpo da imagem Docker no Ubuntu', 'Adicionar seção "Como executar com Docker" no README', 'Publicar tudo no GitHub e testar clonando em pasta limpa'] }
+        },
+        tue: {
+          b1: { tag: 'IA (Específica)', title: 'Casos Reais: Desbalanceamento, LOOCV e Validação Aninhada', dur: '1h30', tip: 'Domine as armadilhas de datasets pequenos (como 30 amostras).', tasks: ['Estudar LOOCV (Leave-One-Out): vantagens, alta variância e custo', 'Estudar estratégias para poucos dados (Transfer Learning, Data Augmentation, regularização)', 'Escrever discursiva sobre avaliação honesta em dataset pequeno'] },
+          b2: { tag: 'Linux & Git', title: 'sed, Expressões Regulares Básicas e SSH', dur: '1h', tip: 'sed para filtrar comentários (/^#/!d) e ssh -p já caíram em provas do LASSE.', tasks: ['Praticar sed para filtrar/deletar linhas em arquivos de texto', 'Praticar sintaxe de ssh -p porta usuario@ip e scp', 'Revisar diferença entre git pull --rebase e git fetch + rebase'] }
+        },
+        wed: {
+          b1: { tag: 'Lógica & Python', title: 'Testes de Mesa Avançados: Matrizes, Loops Aninhados e Dicionários', dur: '1h30', tip: 'Use tabelas de rastreamento de variáveis no papel para nunca se perder.', tasks: ['Resolver 3 problemas de manipulação de matrizes em pseudocódigo no papel', 'Resolver 3 problemas de dicionários/conjuntos em Python (estilo Q5 de 2025)', 'Revisar pegadinhas de cópia rasa vs referência em listas Python'] },
+          b2: { tag: 'Docker (ET1)', title: 'Redes Docker e Diagnóstico Básico', dur: '1h', tip: 'Entender docker network inspect e docker logs ajuda tanto no currículo quanto na prática.', tasks: ['Explorar comandos docker network ls, inspect e logs', 'Entender como containers se comunicam em uma rede bridge customizada', 'Anotar resumo de 1 página sobre Docker para consulta futura'] }
+        },
+        thu: {
+          b1: { tag: 'Álgebra Linear', title: 'Treino de Velocidade: Determinantes e Inversas 3x3', dur: '1h30', tip: 'Meta: calcular qualquer determinante 3x3 em menos de 90 segundos.', tasks: ['Resolver bateria cronometrada de 6 determinantes 3x3', 'Resolver 3 questões de sistema linear s = H⁻¹r usando atalho', 'Praticar estimativa de log₂ sem calculadora'] },
+          b2: { tag: 'Inglês & LASSE', title: 'Abstract IEEE #6 + Vocabulário de Pesquisa', dur: '1h', tip: 'Treine traduzir sem travar em palavras desconhecidas, usando o contexto.', tasks: ['Traduzir abstract de artigo sobre Deep Learning em 15 min', 'Revisar traduções anteriores identificando pontos de melhoria', 'Checar radar de minicursos do LASSE'] }
+        },
+        fri: {
+          b1: { tag: 'IA (Específica)', title: 'Questões Objetivas IA 2025 + Discursiva Inédita', dur: '1h30', tip: 'Analise cada alternativa da Prova 2025 (Q17, Q18, Q19).', tasks: ['Resolver Q17, Q18 e Q19 de IA da Prova 2025', 'Escrever discursiva inédita: diagnóstico de overfitting vs underfitting em produção', 'Revisar métricas para classificação desbalanceada'] },
+          b2: { tag: 'ET1 & Docs', title: 'Rascunho v1 da Carta de Apresentação (Parte 2)', dur: '1h', tip: 'Respeite estritamente o limite de 1 página.', tasks: ['Escrever parágrafo 3 (interesse específico no LASSE, IA aplicada e pesquisa)', 'Escrever fechamento (disponibilidade de 20h, compromisso e agradecimento)', 'Formatar para caber confortavelmente em 1 página'] }
+        },
+        sat: {
+          b1: { tag: 'Provas Antigas', title: 'Simulado Parcial: Cálculo + IA (10 questões em 50 min)', dur: '1h', tip: 'Treine alternar entre contas pesadas e escrita discursiva.', tasks: ['Resolver 5 questões de Cálculo/AL + 4 questões de IA (incluindo 1 discursiva)', 'Cronometrar rigorosamente 50 minutos', 'Corrigir usando gabarito e rubrica'] },
+          b2: { tag: 'Revisão', title: 'Autópsia de Erros da Semana 6', dur: '45 min', tip: 'Anote quais tópicos ainda precisam de reforço antes da Fase 3.', tasks: ['Revisar questões erradas ou lentas', 'Atualizar Edital Verticalizado', 'Conferir andamento das entregas da Fase 2'] }
+        },
+        sun: {
+          b1: { tag: 'Entrevista ET3', title: 'Simulação ET3 #6: Projeto ESP32-S3 (Hardware + Software)', dur: '30 min', tip: 'Mostre sua capacidade de resolver problemas reais em equipe.', tasks: ['Treinar explicação sobre sua atuação na programação da calculadora acessível', 'Responder: "Qual foi o maior desafio técnico desse projeto?"', 'Descanso'] }
+        }
+      },
+      7: {
+        mon: {
+          b1: { tag: 'Cálculo', title: 'Revisão Geral de Derivadas (1 e Várias Variáveis)', dur: '1h30', tip: 'Misture tipos diferentes de funções para simular o ambiente real da prova.', tasks: ['Resolver bateria mista de 8 derivadas (produto, quociente, cadeia, parciais, gradiente)', 'Revisar pontos críticos e derivadas de funções exponenciais/trigonométricas', 'Registrar tempo médio por questão'] },
+          b2: { tag: 'Portfólio IA', title: 'Planejamento do Mini-Projeto Fase 3 (IA + Sinais/Áudio)', dur: '1h', tip: 'Um projeto que una Python, FFT/SciPy e ML/PyTorch tem 100% a cara do LASSE.', tasks: ['Escolher o tema do mini-projeto (ex.: classificação de sinais/áudio com FFT + ML)', 'Definir dataset leve e aberto (ou geração sintética de sinais com ruído)', 'Estruturar arquitetura do repositório'] }
+        },
+        tue: {
+          b1: { tag: 'IA (Específica)', title: 'Regularização (L1/L2), Early Stopping e Hiperparâmetros', dur: '1h30', tip: 'Saber citar métodos concretos contra overfitting eleva muito a nota da discursiva.', tasks: ['Entender diferença prática entre L1 (Lasso/esparsidade) e L2 (Ridge)', 'Estudar Early Stopping e Dropout em redes neurais', 'Escrever discursiva comparando técnicas de combate ao overfitting'] },
+          b2: { tag: 'Linux & Git', title: 'Noções de IDE, Processos Linux e Revisão de Flags', dur: '1h', tip: 'Questões rápidas de Linux/IDE garantem pontos fáceis em menos de 1 minuto.', tasks: ['Revisar funções de uma IDE (depuração, refatoração, autocompletar)', 'Praticar comandos de processos (ps, top, kill) e arquivos (tar, chmod, find)', 'Fazer quiz rápido de 10 comandos Linux/Git'] }
+        },
+        wed: {
+          b1: { tag: 'Lógica & Python', title: 'Algoritmos Clássicos em Python e Análise de Complexidade', dur: '1h30', tip: 'Treine ler código Python e prever exatamente a saída ou erro (TypeError/IndexError).', tasks: ['Revisar erros comuns em Python (TypeError, IndexError, KeyError)', 'Implementar no papel e analisar complexidade de Busca Binária e Insertion Sort', 'Resolver 5 questões de múltipla escolha de Lógica/ED'] },
+          b2: { tag: 'Docker (ET1)', title: 'Revisão Docker + Evidência para Anexo Opcional ET1', dur: '1h', tip: 'Deixe fácil para a comissão verificar seu conhecimento em Docker no currículo.', tasks: ['Verificar se o repositório com Dockerfile está bem destacado no perfil do GitHub', 'Organizar resumo de comprovação prática de Docker para o currículo', 'Testar docker-compose básico (opcional, bônus de conhecimento)'] }
+        },
+        thu: {
+          b1: { tag: 'Álgebra Linear', title: 'Revisão Geral: Matrizes, Determinantes e Inversas', dur: '1h30', tip: 'Foco em zero erros de sinal nas multiplicações.', tasks: ['Resolver 5 questões mistas de Álgebra Linear no estilo LASSE', 'Revisar propriedades de matrizes transpostas e identidades', 'Treinar cálculo mental de potências de 2 e log₂'] },
+          b2: { tag: 'Inglês & LASSE', title: 'Abstract IEEE #7 + Preparação de Artigos', dur: '1h', tip: 'Mantenha o teto de 15 minutos por tradução.', tasks: ['Traduzir abstract técnico em 15 min', 'Baixar os 2 ou 3 PDFs de artigos do LASSE que serão lidos na Fase 3', 'Checar radar de minicursos do LASSE'] }
+        },
+        fri: {
+          b1: { tag: 'IA (Específica)', title: 'Discursiva Cronometrada: Pré-processamento & Validação', dur: '1h30', tip: 'Treine escrever à mão (papel e caneta), pois a prova é presencial!', tasks: ['Escrever à mão uma discursiva completa em 15 minutos', 'Revisar clareza, termos técnicos e legibilidade', 'Corrigir pontos fracos com auxílio do Gemini'] },
+          b2: { tag: 'ET1 & Docs', title: 'Revisão da Carta de Apresentação (v1 → v2)', dur: '1h', tip: 'Leia em voz alta para cortar frases longas ou repetitivas.', tasks: ['Revisar Carta de Apresentação v1 verificando alinhamento com IA no LASSE', 'Garantir que não ultrapassa 1 página', 'Salvar versão v2 organizada'] }
+        },
+        sat: {
+          b1: { tag: 'Provas Antigas', title: 'Simulado Temático: Conhecimentos Básicos (16 questões em 75 min)', dur: '1h15', tip: 'Conhecimentos Básicos representam 89,2% da nota da prova!', tasks: ['Resolver bloco completo de 16 questões de CB (Inglês + Lógica + Linux/Git + Cálculo/AL)', 'Controlar o relógio em 75 minutos', 'Calcular pontuação ponderada'] },
+          b2: { tag: 'Revisão', title: 'Autópsia de Erros da Semana 7', dur: '45 min', tip: 'Mapeie onde você perdeu mais tempo.', tasks: ['Revisar erros e anotar padrões', 'Atualizar Edital Verticalizado', 'Preparar fechamento da Fase 2'] }
+        },
+        sun: {
+          b1: { tag: 'Entrevista ET3', title: 'Simulação ET3 #7: Pergunta Difícil ("O que você faz quando trava?")', dur: '30 min', tip: 'Pesquisadores valorizam autonomia para investigar documentação, papers e depurar.', tasks: ['Estruturar resposta com exemplo real de bug/problema resolvido por você', 'Salvar roteiro na aba ET3', 'Descanso'] }
+        }
+      },
+      8: {
+        mon: {
+          b1: { tag: 'Cálculo', title: 'Revisão Geral de Integrais (Indefinidas, Definidas, Impróprias e Duplas)', dur: '1h30', tip: 'Feche qualquer pendência de Cálculo antes de entrar na Fase 3.', tasks: ['Resolver bateria mista de 6 integrais', 'Revisar função degrau unitário u(t) nos limites de integração', 'Verificar domínio completo no Edital Verticalizado'] },
+          b2: { tag: 'Portfólio IA', title: 'Início do Mini-Projeto IA + Sinais (Setup e Dados)', dur: '1h15', tip: 'Use NumPy e SciPy para gerar/carregar sinais e visualizar espectros.', tasks: ['Criar repositório do mini-projeto no GitHub com venv', 'Implementar script de carregamento/geração de sinais e plot no tempo', 'Fazer primeiro commit organizado'] }
+        },
+        tue: {
+          b1: { tag: 'IA (Específica)', title: 'Revisão Completa de IA (Todos os Tópicos do Edital)', dur: '1h30', tip: 'Certifique-se de que nenhum subtópico do edital ficou sem revisão.', tasks: ['Revisar resumo pessoal de todos os 4 pilares + algoritmos clássicos', 'Resolver 5 questões de pegadinhas conceituais', 'Escrever 1 discursiva cronometrada à mão'] },
+          b2: { tag: 'Linux & Git', title: 'Simulado Relâmpago de Linux & Git (15 questões em 20 min)', dur: '1h', tip: 'Ganhar velocidade aqui sobra tempo para Cálculo e Discursiva.', tasks: ['Resolver 15 questões rápidas de chmod, chown, find, sed, grep, ssh e git', 'Corrigir e revisar flags que geraram dúvida', 'Fechar 100% da teoria de Linux/Git'] }
+        },
+        wed: {
+          b1: { tag: 'Lógica & Python', title: 'Simulado Relâmpago de Lógica, ED e Python (10 questões)', dur: '1h30', tip: 'Foco em zero erros de índice em arrays e matrizes.', tasks: ['Resolver 10 questões mistas de pseudocódigo, Big O, Hash/BST/Pilha e Python', 'Conferir cada teste de mesa', 'Fechar revisão de Lógica/ED'] },
+          b2: { tag: 'Docker (ET1)', title: 'Revisão Final de Entregas da Fase 2', dur: '1h', tip: 'Confira se todos os links do GitHub estão públicos e apresentáveis.', tasks: ['Auditar repositórios SMS Spam Classifier, AI Sentiment Dashboard (Docker) e ESP32-S3', 'Atualizar links no Currículo e no Lattes', 'Marcar entregas da Fase 2 como concluídas'] }
+        },
+        thu: {
+          b1: { tag: 'Álgebra Linear', title: 'Bateria Mista: Cálculo + Álgebra Linear (Velocidade)', dur: '1h30', tip: 'Meta: 5 questões no estilo LASSE em no máximo 30 minutos.', tasks: ['Resolver 5 questões inéditas no estilo 2024/2025 em 30 min', 'Corrigir detalhadamente cada passagem algébrica', 'Revisar fórmulas de gradiente e determinante'] },
+          b2: { tag: 'Inglês & LASSE', title: 'Abstract IEEE #8 + Início da Leitura do Artigo LASSE #1', dur: '1h', tip: 'Leia Abstract, Introdução e Conclusão primeiro para pegar a ideia central.', tasks: ['Traduzir 1 abstract em 15 min', 'Ler Abstract + Introdução do Artigo #1 do LASSE', 'Anotar 3 pontos interessantes na aba Portfólio/Artigos'] }
+        },
+        fri: {
+          b1: { tag: 'IA (Específica)', title: 'Estudo de Caso: Pipeline Completo de ML em Produção', dur: '1h30', tip: 'Conecta teoria da prova com maturidade de entrevista.', tasks: ['Analisar um cenário real completo (coleta → limpeza → split → treino → avaliação → deploy)', 'Identificar 5 possíveis falhas metodológicas e suas correções', 'Escrever resumo estruturado'] },
+          b2: { tag: 'ET1 & Docs', title: 'Fechamento Fase 2: Simulação da Nota na Fórmula Oficial', dur: '1h', tip: 'Use o simulador da aba ET1/ET3 para visualizar sua margem de segurança.', tasks: ['Testar cenários no Simulador da Fórmula Oficial', 'Conferir documentos pendentes para o PDF único', 'Checar radar de minicursos do LASSE'] }
+        },
+        sat: {
+          b1: { tag: 'Provas Antigas', title: 'Primeiro Simulado Completo (Prova LASSE 2024 — 100 min)', dur: '1h40', tip: 'Faça em ambiente silencioso, sem celular e sem calculadora.', tasks: ['Aplicar Prova LASSE 2024 inteira em 100 minutos usando o cronômetro do site', 'Incluir tradução de inglês e específica de IA', 'Registrar nota e tempo na aba Simulados'] },
+          b2: { tag: 'Revisão', title: 'Autópsia Completa do Simulado 2024', dur: '1h', tip: 'Use o diário de erros para guiar as próximas 2 semanas.', tasks: ['Corrigir todas as 20 questões', 'Preencher diário de erros na aba Simulados', 'Celebrar o fim da Fase 2!'] }
+        },
+        sun: {
+          b1: { tag: 'Entrevista ET3', title: 'Simulação ET3 #8: Revisão do Pitch de 2 Minutos', dur: '30 min', tip: 'Grave um áudio de 2 minutos no celular e ouça para ajustar ritmo e clareza.', tasks: ['Gravar pitch pessoal + projetos em 2 minutos', 'Ajustar pontos prolixos ou muito rápidos', 'Descanso'] }
+        }
+      },
+      9: {
+        mon: {
+          b1: { tag: 'Cálculo', title: 'Manutenção de Alto Nível: Cálculo Multivariável e Energia', dur: '1h15', tip: 'Mantenha o braço quente com exercícios diretos e cronometrados.', tasks: ['Resolver 4 questões mistas (gradiente, otimização, energia, integral dupla)', 'Revisar erros recorrentes do Simulado 2024'] },
+          b2: { tag: 'Projeto Pesquisa', title: 'Mini-Projeto IA + Sinais: Extração de Features (FFT / Espectro)', dur: '1h30', tip: 'Aplicar FFT (Transformada Rápida de Fourier) com SciPy/NumPy mostra base sólida de engenharia.', tasks: ['Implementar extração de espectro de frequência (FFT) nos sinais', 'Plotar domínio do tempo vs domínio da frequência', 'Construir matriz de features para o modelo de ML'] }
+        },
+        tue: {
+          b1: { tag: 'IA (Específica)', title: 'Discursiva de Alto Nível #1 + Revisão de Pontos Fracos', dur: '1h15', tip: 'Treine justificar escolhas com vocabulário científico preciso.', tasks: ['Escrever discursiva à mão sobre trade-off viés-variância e validação cruzada', 'Revisar tópicos de IA que ainda não estão 100% no Edital Verticalizado'] },
+          b2: { tag: 'Linux & Git', title: 'Prática Avançada: Scripts, Permissões e Git Rebase', dur: '1h', tip: 'Manter a sintaxe fresca na memória.', tasks: ['Resolver 8 desafios práticos no terminal Ubuntu', 'Revisar flags de find, grep, sed, chmod e git pull --rebase'] }
+        },
+        wed: {
+          b1: { tag: 'Lógica & Python', title: 'Velocidade em Pseudocódigo e Estruturas de Dados', dur: '1h15', tip: 'Meta: resolver qualquer teste de mesa em menos de 4 minutos.', tasks: ['Resolver 5 questões cronometradas de pseudocódigo/Python', 'Revisar complexidades Big O de todas as estruturas'] },
+          b2: { tag: 'Projeto Pesquisa', title: 'Mini-Projeto IA + Sinais: Treinamento e Avaliação (Scikit-learn/PyTorch)', dur: '1h30', tip: 'Aplique todas as boas práticas: split limpo, normalização no treino, métricas completas.', tasks: ['Treinar classificador (ex.: Random Forest ou MLP em PyTorch) nas features espectrais', 'Avaliar com validação cruzada e matriz de confusão', 'Analisar impacto de ruído no sinal sobre a acurácia/F1'] }
+        },
+        thu: {
+          b1: { tag: 'Álgebra Linear', title: 'Velocidade em Álgebra Linear (MIMO & Sistemas)', dur: '1h15', tip: 'Foco em precisão numérica sob pressão de tempo.', tasks: ['Resolver 4 questões cronometradas de determinante 3x3, inversa e log₂', 'Revisar atalhos de cálculo'] },
+          b2: { tag: 'Pesquisa LASSE', title: 'Leitura Dirigida: Artigo LASSE #1 (Conclusão + Notas)', dur: '1h15', tip: 'Você não precisa entender cada equação do paper — entenda o problema, método e resultado.', tasks: ['Concluir leitura do Artigo #1 do LASSE', 'Registrar resumo de 5 linhas + 1 pergunta inteligente na aba Portfólio/Artigos', 'Traduzir 1 abstract cronometrado (15 min)'] }
+        },
+        fri: {
+          b1: { tag: 'IA (Específica)', title: 'Discursiva de Alto Nível #2 (Cenário Telecom/Sinais + IA)', dur: '1h15', tip: 'Conecte os 4 pilares de IA com um cenário típico do LASSE.', tasks: ['Escrever discursiva à mão sobre coleta de dados e generalização em ambiente real', 'Corrigir estrutura e precisão técnica'] },
+          b2: { tag: 'Projeto Pesquisa', title: 'Mini-Projeto IA + Sinais: Visualizações e Documentação', dur: '1h30', tip: 'Gráficos limpos e explicação do porquê técnico fazem seu GitHub se destacar.', tasks: ['Gerar gráficos finais (espectro, matriz de confusão, curvas)', 'Começar o README.md técnico explicando a conexão entre Sinais e IA'] }
+        },
+        sat: {
+          b1: { tag: 'Provas Antigas', title: 'Simulado Completo #2 (Prova LASSE 2025 — 100 min)', dur: '1h40', tip: 'Esta é a prova mais fiel ao edital atual. Faça em condições reais!', tasks: ['Aplicar Prova LASSE 2025 completa em 100 minutos (incluindo discursiva de IA)', 'Sem calculadora e sem consulta', 'Registrar nota e tempo na aba Simulados'] },
+          b2: { tag: 'Revisão', title: 'Autópsia Completa do Simulado 2025', dur: '1h', tip: 'Compare seu desempenho de 2024 para 2025.', tasks: ['Corrigir todas as 20 questões + autoavaliar discursiva', 'Atualizar diário de erros na aba Simulados', 'Definir ajustes para a Semana 10'] }
+        },
+        sun: {
+          b1: { tag: 'Entrevista ET3', title: 'Simulação ET3 #9: Falando sobre o Artigo #1 do LASSE', dur: '30 min', tip: 'Citar um artigo real do grupo na entrevista demonstra interesse genuíno.', tasks: ['Treinar como mencionar o artigo lido de forma natural na entrevista', 'Salvar notas na aba ET3', 'Descanso'] }
+        }
+      },
+      10: {
+        mon: {
+          b1: { tag: 'Cálculo', title: 'Correção de Lacunas de Cálculo (Pós-Simulado 2025)', dur: '1h15', tip: 'Ataque especificamente os tipos de questão onde perdeu ponto ou tempo.', tasks: ['Refazer questões lentas ou erradas de Cálculo do Simulado 2025', 'Resolver 3 exercícios extras focados no seu ponto mais fraco'] },
+          b2: { tag: 'Projeto Pesquisa', title: 'Finalização e Publicação do Mini-Projeto IA + Sinais', dur: '1h30', tip: 'Mais um repositório de altíssimo nível pronto para o currículo e entrevista.', tasks: ['Finalizar README.md com resultados e conclusões', 'Publicar no GitHub e fixar (pin) nos repositórios principais do perfil', 'Atualizar Currículo e Lattes com o novo projeto'] }
+        },
+        tue: {
+          b1: { tag: 'IA (Específica)', title: 'Revisão Cirúrgica de IA + Discursiva #3', dur: '1h15', tip: 'Garanta domínio absoluto de todos os termos do edital.', tasks: ['Revisar qualquer erro de IA do Simulado 2025', 'Escrever discursiva inédita em 15 min sobre seleção de atributos e desbalanceamento'] },
+          b2: { tag: 'Linux & Git', title: 'Revisão Cirúrgica de Linux & Git', dur: '1h', tip: 'Meta: gabaritar as 5 questões (10 pontos de peso) na prova real.', tasks: ['Refazer questões erradas de Linux/Git das provas anteriores', 'Revisar cheatsheet pessoal de comandos'] }
+        },
+        wed: {
+          b1: { tag: 'Lógica & Python', title: 'Revisão Cirúrgica de Lógica, ED e Python', dur: '1h15', tip: 'Meta: 5/5 acertos em Lógica/ED.', tasks: ['Refazer testes de mesa difíceis', 'Revisar V/F de estruturas de dados e complexidade Big O'] },
+          b2: { tag: 'Pesquisa LASSE', title: 'Leitura Dirigida: Artigo LASSE #2', dur: '1h15', tip: 'Escolha um segundo artigo de outra subárea (ex.: áudio, visão ou 5G/RL).', tasks: ['Ler Abstract, Metodologia e Conclusão do Artigo #2', 'Registrar resumo e insights na aba Portfólio/Artigos', 'Checar radar de minicursos do LASSE'] }
+        },
+        thu: {
+          b1: { tag: 'Álgebra Linear', title: 'Revisão Cirúrgica de Álgebra Linear', dur: '1h15', tip: 'Consolide rapidez em Sarrus, inversa e multiplicação de matrizes.', tasks: ['Resolver 4 questões cronometradas de Álgebra Linear', 'Garantir 100% de confiança nos atalhos'] },
+          b2: { tag: 'Inglês & LASSE', title: 'Abstract IEEE #9 + Artigo LASSE #3 (Opcional)', dur: '1h', tip: 'Inglês vale 3 pontos em 1 única questão — mantenha a qualidade alta.', tasks: ['Traduzir abstract técnico em 15 min', 'Folhear Artigo #3 do LASSE para ampliar repertório', 'Revisar glossário técnico'] }
+        },
+        fri: {
+          b1: { tag: 'IA (Específica)', title: 'Bateria Final de Casos Reais de IA', dur: '1h15', tip: 'Pense sempre como pesquisador: qual é a hipótese e como validar sem viés?', tasks: ['Analisar 3 cenários curtos de falhas em projetos de ML', 'Redigir respostas objetivas em bullet points'] },
+          b2: { tag: 'ET1 & Docs', title: 'Revisão da Carta de Apresentação (v2 → Final)', dur: '1h', tip: 'Agora você já pode mencionar o novo mini-projeto de IA + Sinais e os artigos lidos!', tasks: ['Atualizar Carta de Apresentação incluindo evoluções do portfólio', 'Verificar formatação rigorosa de 1 página', 'Revisar currículo completo'] }
+        },
+        sat: {
+          b1: { tag: 'Provas Antigas', title: 'Revisão de Questões-Chave (2018 a 2025)', dur: '1h30', tip: 'Foque nos exercícios de Cálculo, Linux e Python que mais se repetem.', tasks: ['Revisar questões selecionadas de 2018 e 2022 (apenas Cálculo, Linux, Python e Inglês)', 'Confirmar domínio de 100% do Edital Verticalizado'] },
+          b2: { tag: 'Revisão', title: 'Fechamento da Fase 3 (Diferencial de Pesquisa)', dur: '45 min', tip: 'Você está entrando na reta final das férias com portfólio e teoria prontos.', tasks: ['Conferir todas as entregas da Fase 3', 'Preparar mente para a Fase 4 (Pressão de Prova e Banca)'] }
+        },
+        sun: {
+          b1: { tag: 'Entrevista ET3', title: 'Simulação ET3 #10: Defesa do Mini-Projeto IA + Sinais', dur: '30 min', tip: 'Explique o que você aprendeu ao conectar FFT/Sinais com Machine Learning.', tasks: ['Ensaiar apresentação de 2 minutos do novo mini-projeto', 'Salvar roteiro na aba ET3', 'Descanso'] }
+        }
+      },
+      11: {
+        mon: {
+          b1: { tag: 'Cálculo & AL', title: 'Bateria Cronometrada: 5 Questões em 25 Minutos', dur: '1h15', tip: 'Treino de pressão de tempo real.', tasks: ['Resolver 5 questões inéditas de Cálculo e Álgebra Linear em 25 min', 'Corrigir e analisar cada erro de conta'] },
+          b2: { tag: 'Entrevista ET3', title: 'Roteiro Completo das 10 Perguntas de Banca (Parte 1)', dur: '1h', tip: 'Não decore texto — domine os tópicos-chave de cada resposta.', tasks: ['Revisar e refinar respostas das perguntas 1 a 5 na aba ET3', 'Treinar falando em voz alta sem ler'] }
+        },
+        tue: {
+          b1: { tag: 'IA (Específica)', title: 'Simulado Específico de IA (3 Obj + 1 Disc em 25 min)', dur: '1h15', tip: 'Simule exatamente o tempo real da seção de CA na prova.', tasks: ['Resolver 3 questões objetivas + 1 discursiva de IA em 25 min', 'Corrigir rigorosamente a discursiva'] },
+          b2: { tag: 'Linux & Git', title: 'Bateria Cronometrada: 5 Questões em 10 Minutos', dur: '1h', tip: 'Linux e Git são os pontos mais rápidos da prova.', tasks: ['Resolver 5 questões de Linux/Git em 10 min', 'Revisar permissões, find, sed e rebase'] }
+        },
+        wed: {
+          b1: { tag: 'Lógica & Python', title: 'Bateria Cronometrada: 5 Questões em 20 Minutos', dur: '1h15', tip: 'Foco total em precisão no teste de mesa.', tasks: ['Resolver 5 questões de pseudocódigo, ED e Python em 20 min', 'Revisar qualquer deslize de índice'] },
+          b2: { tag: 'Entrevista ET3', title: 'Roteiro Completo das 10 Perguntas de Banca (Parte 2)', dur: '1h', tip: 'Prepare também 2 perguntas inteligentes para fazer aos avaliadores no final.', tasks: ['Revisar e refinar respostas das perguntas 6 a 10 na aba ET3', 'Anotar 2 perguntas inteligentes sobre o treinamento de 6 meses no LASSE'] }
+        },
+        thu: {
+          b1: { tag: 'Revisão Geral', title: 'Revisão de Fórmulas e Cheatsheets', dur: '1h15', tip: 'Revise tudo em folha única de resumo.', tasks: ['Revisar derivadas, integrais, gradiente, Sarrus, inversa e log₂', 'Revisar os 4 pilares de IA e comandos Linux/Git'] },
+          b2: { tag: 'Inglês & Docs', title: 'Abstract Cronometrado + Conferência do PDF Único', dur: '1h', tip: 'Deixe o modelo do PDF único pronto para só trocar o histórico em agosto.', tasks: ['Traduzir 1 abstract em 12 minutos', 'Simular a montagem do PDF único <ALEF-SANTOS>.pdf com todos os anexos'] }
+        },
+        fri: {
+          b1: { tag: 'IA (Específica)', title: 'Discursiva Final de Treino (Mão Livre)', dur: '1h15', tip: 'Capriche na estrutura: parágrafo de diagnóstico, causa técnica e soluções viáveis.', tasks: ['Escrever discursiva inédita em 15 minutos', 'Revisar vocabulário técnico e clareza'] },
+          b2: { tag: 'ET1 & Docs', title: 'Auditoria Final de Portfólio, Lattes e Carta', dur: '1h', tip: 'Confira links quebrados e formatação em PDF.', tasks: ['Testar todos os links do currículo e GitHub', 'Gerar PDF teste da Carta de Apresentação (confirmar exatamente 1 página)'] }
+        },
+        sat: {
+          b1: { tag: 'Simulado Oficial', title: 'Simulado Completo #3 (Inédito Estilo LASSE — 100 min)', dur: '1h40', tip: 'Peça ao Gemini (via botão Copiar Prompt) para gerar um simulado inédito completo de 20 questões!', tasks: ['Gerar e aplicar Simulado Inédito de 20 questões em 100 min cronometrados', 'Sem calculadora e sem consulta', 'Registrar nota e tempo na aba Simulados'] },
+          b2: { tag: 'Revisão', title: 'Autópsia Completa do Simulado Inédito', dur: '1h', tip: 'Verifique se sua gestão de tempo já está sob controle (< 95 min).', tasks: ['Corrigir simulado completo', 'Atualizar diário de erros', 'Celebrar evolução nos simulados'] }
+        },
+        sun: {
+          b1: { tag: 'Entrevista ET3', title: 'Simulação Completa de Banca #1 (20–30 min)', dur: '30 min', tip: 'Peça ao Gemini para atuar como banca avaliadora do LASSE fazendo perguntas em sequência.', tasks: ['Rodar entrevista simulada completa (pitch + técnica + comportamental)', 'Anotar feedback e pontos de ajuste', 'Descanso'] }
+        }
+      },
+      12: {
+        mon: {
+          b1: { tag: 'Revisão Final', title: 'Ajuste Fino: Cálculo & Álgebra Linear', dur: '1h', tip: 'Semana leve de consolidação antes da volta às aulas.', tasks: ['Refazer os 3 tipos de exercício que mais deram trabalho nas férias', 'Organizar resumo final para o Modo Manutenção'] },
+          b2: { tag: 'Entrevista ET3', title: 'Ajuste Fino do Pitch e Defesa Técnica', dur: '1h', tip: 'Segurança vem de domínio real, não de decoreba.', tasks: ['Revisar pontos melhorados após a Simulação de Banca #1', 'Ensaiar respostas técnicas curtas sobre seus 3 projetos de IA e o ESP32-S3'] }
+        },
+        tue: {
+          b1: { tag: 'Revisão Final', title: 'Ajuste Fino: Específica de IA', dur: '1h', tip: 'Mantenha o raciocínio de cientista de dados afiado.', tasks: ['Revisar suas melhores discursivas escritas nas férias', 'Checar 100% de marcação no Edital Verticalizado'] },
+          b2: { tag: 'Linux & Git', title: 'Ajuste Fino: Linux, Git e Docker', dur: '45 min', tip: 'Revisão rápida de comandos de alta recorrência.', tasks: ['Revisar cheatsheet pessoal de Linux, Git e Docker', 'Testar 5 comandos no Ubuntu'] }
+        },
+        wed: {
+          b1: { tag: 'Revisão Final', title: 'Ajuste Fino: Lógica, Estruturas de Dados e Python', dur: '1h', tip: 'Zero dúvidas em Big O, Hash, Pilha, BST e pseudocódigo.', tasks: ['Revisar tabela de complexidades e propriedades de estruturas', 'Fazer 2 testes de mesa rápidos'] },
+          b2: { tag: 'Planejamento', title: 'Organização da Transição para o 2º Semestre (UFPA)', dur: '1h', tip: 'No semestre, proteger o CRG ≥ 9,0 é prioridade absoluta (bônus de 10% na ET1).', tasks: ['Revisar grade de horários do 2º semestre na UFPA', 'Definir quais 3 dias da semana receberão o Modo Manutenção (30–40 min)', 'Exportar backup JSON do planner'] }
+        },
+        thu: {
+          b1: { tag: 'Inglês', title: 'Último Abstract Cronometrado das Férias', dur: '45 min', tip: 'Mantenha a fluidez de leitura técnica.', tasks: ['Traduzir 1 abstract IEEE em 15 min', 'Revisar glossário de termos técnicos'] },
+          b2: { tag: 'ET1 & Docs', title: 'Revisão Final do Kit de Inscrição (Pré-Edital)', dur: '45 min', tip: 'Tudo pronto para agosto — só faltará atualizar histórico com notas do 2º semestre.', tasks: ['Conferir pasta de documentos (Lattes, Currículo, Carta 1 pág., Certificado B2)', 'Verificar radar de minicursos do LASSE para o 1º semestre letivo'] }
+        },
+        fri: {
+          b1: { tag: 'Simulado', title: 'Re-teste de Questões Erradas das Férias', dur: '1h15', tip: 'Prova real de evolução: resolver com facilidade o que você errava no início.', tasks: ['Selecionar 10 questões do seu diário de erros e refazer do zero', 'Confirmar eliminação de erros recorrentes'] },
+          b2: { tag: 'Entrevista ET3', title: 'Simulação Completa de Banca #2 (Final)', dur: '45 min', tip: 'Trate como se a entrevista fosse amanhã.', tasks: ['Rodar entrevista simulada completa com foco em pesquisa e IA aplicada', 'Registrar feedback final'] }
+        },
+        sat: {
+          b1: { tag: 'Encerramento', title: 'Revisão Leve + Balanço Geral das 12 Semanas', dur: '1h', tip: 'Reconheça tudo o que você construiu nas férias: base teórica fechada + portfólio real.', tasks: ['Conferir 100% do Edital Verticalizado e horas totais registradas', 'Revisar pasta de documentos pronta para o edital de agosto', 'Exportar backup final das férias em JSON'] },
+          b2: { tag: 'Organização', title: 'Checklist Pré-Volta às Aulas (15/03/2027)', dur: '30 min', tip: 'Entre no 2º semestre com a mente leve e rotina organizada.', tasks: ['Confirmar ativação do Modo Manutenção a partir de segunda-feira', 'Separar calendário do 2º semestre na UFPA'] }
+        },
+        sun: {
+          b1: { tag: 'Descanso Total', title: 'Dia Livre — Véspera da Volta às Aulas UFPA', dur: 'Livre', tip: 'Você cumpriu as 12 semanas do Modo Férias! Recarregue as energias para manter o CRG ≥ 9,0.', tasks: ['Descansar completamente para iniciar o 2º semestre 100% focado'] }
+        }
+      }
+    };
+
+    // Edital Verticalizado Oficial (Pesos Reais da Tabela 1 — 37 Pontos)
+    const SYLLABUS_DATA = [
+      {
+        id: 'ingles', name: 'Língua Inglesa', questions: 1, weightPerQ: 3, totalWeight: 3, color: 'sky',
+        topics: [
+          { id: 'ing_1', name: 'Tradução escrita ágil de abstracts técnicos (IEEE/SBrT: 5G, RL, RAN Slicing) em ≤ 15 min', attention: false },
+          { id: 'ing_2', name: 'Leitura e interpretação de textos técnicos (questões interpretativas e comentário crítico em inglês)', attention: true }
+        ]
+      },
+      {
+        id: 'logica', name: 'Lógica de Programação, Estruturas de Dados e Python', questions: 5, weightPerQ: 2, totalWeight: 10, color: 'indigo',
+        topics: [
+          { id: 'log_1', name: 'Estruturas de decisão (if/else), repetição (for/while) e sub-rotinas (funções)', attention: false },
+          { id: 'log_2', name: 'Fluxo de execução e teste de mesa em pseudocódigo (vetores, matrizes, Busca Binária, Insertion Sort)', attention: false },
+          { id: 'log_3', name: 'Recursão, caso base e pilha de chamadas (Stack Overflow)', attention: false },
+          { id: 'log_4', name: 'Estruturas de Dados: Array, Lista Ligada, Pilha (LIFO), Fila (FIFO), Hash Table O(1) e BST', attention: false },
+          { id: 'log_5', name: 'Análise de complexidade de algoritmos (Big O de laços aninhados e recursões)', attention: true },
+          { id: 'log_6', name: 'Algoritmos em Python (listas, dicts, tuplas, sets, fatiamento, recursão e pegadinhas)', attention: true }
+        ]
+      },
+      {
+        id: 'linux', name: 'Ferramentas de Desenvolvimento e Linux', questions: 5, weightPerQ: 2, totalWeight: 10, color: 'teal',
+        topics: [
+          { id: 'lin_1', name: 'Conceito de Shell e comandos básicos (pwd, ls, cd, mkdir, cp -r, mv, cat, pipes)', attention: false },
+          { id: 'lin_2', name: 'Busca e filtros no Linux (find -type -name, grep, locate, sed)', attention: false },
+          { id: 'lin_3', name: 'Permissões e propriedade recursivas (chmod -R octal/simbólico, chown -R)', attention: false },
+          { id: 'lin_4', name: 'Acesso remoto (ssh -p) e noções básicas de IDEs', attention: false },
+          { id: 'lin_5', name: 'Git: ~/.gitconfig (aliases), branches, git merge vs git rebase e git pull --rebase', attention: false }
+        ]
+      },
+      {
+        id: 'calculo', name: 'Cálculo Diferencial/Integral e Álgebra Linear', questions: 5, weightPerQ: 2, totalWeight: 10, color: 'violet',
+        topics: [
+          { id: 'cal_1', name: 'Derivadas (1 variável): produto, quociente, cadeia, tanh(x), pontos críticos e otimização', attention: false },
+          { id: 'cal_2', name: 'Derivadas parciais e Vetor Gradiente (aplicado a Loss MSE / backpropagation)', attention: false },
+          { id: 'cal_3', name: 'Integrais indefinidas, definidas e Teorema Fundamental do Cálculo (TFC)', attention: true },
+          { id: 'cal_4', name: 'Integrais impróprias (energia de sinal) e Integrais de mais de uma variável (integrais duplas)', attention: true },
+          { id: 'cal_5', name: 'Determinante de matrizes de ordem geral (Sarrus 3x3, propriedades e Laplace 4x4 com zeros) + log₂', attention: true },
+          { id: 'cal_6', name: 'Matriz inversa até ordem 3 (Gauss-Jordan e atalho H·s = r)', attention: false }
+        ]
+      },
+      {
+        id: 'ia', name: 'Conhecimentos Aplicados — Inteligência Artificial', questions: 4, weightPerQ: 1, totalWeight: 4, color: 'emerald',
+        topics: [
+          { id: 'ia_1', name: 'Tipos de aprendizado: supervisionado, não-supervisionado e por reforço', attention: false },
+          { id: 'ia_1b', name: 'Aprendizado semi-supervisionado (poucos dados rotulados + muitos não rotulados)', attention: true },
+          { id: 'ia_2', name: 'Pré-processamento completo: Min-Max, Z-score, valores ausentes, encoding categórico, outliers, seleção (Filter/Wrapper/Embedded/variância) e PCA', attention: true },
+          { id: 'ia_3', name: 'Divisão Treino/Validação/Teste, K-Fold, Stratified Split, Data Leakage e armadilhas de LOOCV', attention: false },
+          { id: 'ia_4', name: 'Underfitting, Overfitting, Trade-off Viés-Variância e regularização (L1/L2, early stopping)', attention: false },
+          { id: 'ia_5', name: 'Algoritmos clássicos (Decision Tree, Random Forest, Naive Bayes, K-Means, SVM) e desbalanceamento (Precision/Recall/F1)', attention: false },
+          { id: 'ia_6', name: 'Redação de Questão Discursiva de IA (Diagnóstico → Causa Técnica → Solução)', attention: false }
+        ]
+      }
+    ];
+
+    const MASTERY_LEVELS = [
+      { id: 'none', label: 'Não iniciado', pct: 0, cls: 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400' },
+      { id: 'studying', label: 'Estudando (40%)', pct: 40, cls: 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300' },
+      { id: 'reviewed', label: 'Revisado (75%)', pct: 75, cls: 'bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300' },
+      { id: 'mastered', label: 'Dominado (100%)', pct: 100, cls: 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300' }
+    ];
+
+    // Checklist PDF Único (ET1)
+    const PDF_DOCS = [
+      { id: 'doc_sigaa', name: 'Comprovante de matrícula / vínculo (SIGAA)', required: true, note: 'Obrigatório — ausência elimina automaticamente.' },
+      { id: 'doc_hist', name: 'Histórico da graduação com CRG (meta ≥ 9,0)', required: true, note: 'CRG ≥ 9,0 garante +10% de bônus na ET1.' },
+      { id: 'doc_cv', name: 'Currículo em formato livre (1 a 2 páginas)', required: true, note: 'Destaque 2º lugar UFPA, olimpíadas, projetos e GitHub.' },
+      { id: 'doc_carta', name: 'Carta de Apresentação no modelo oficial (máx. 1 página)', required: true, note: 'Limite rigoroso de 1 página mantendo a formatação.' },
+      { id: 'doc_ing', name: 'Certificado de Inglês B2 (Anexo opcional / Bônus)', required: false, note: 'Verificar regra de bônus de +10% para curso de língua.' },
+      { id: 'doc_mini', name: 'Certificados de Minicursos do LASSE', required: false, note: 'Aceitos oficialmente na ET1 (cursos livres comuns não são necessários).' },
+      { id: 'doc_docker', name: 'Comprovação de ferramentas (Docker / GitHub)', required: false, note: 'Opcional citado explicitamente no edital.' }
+    ];
+
+    // Tracker de Portfólio & Pesquisa
+    const PORTFOLIO_ITEMS = [
+      { id: 'p_spam', title: 'SMS Spam Classifier (Refatorado)', tag: 'GitHub • IA', subtasks: ['Split estratificado treino/val/teste', 'Pipeline sem Data Leakage', 'K-Fold + comparação de modelos', 'Métricas Precision/Recall/F1 + README'] },
+      { id: 'p_docker', title: 'AI Sentiment Dashboard (Docker)', tag: 'ET1 • Docker', subtasks: ['requirements.txt limpo', 'Dockerfile funcional (Streamlit)', 'Teste de build e execução no Ubuntu', 'Documentação Docker no README'] },
+      { id: 'p_sinais', title: 'Mini-projeto IA + Sinais/Áudio', tag: 'Pesquisa • LASSE', subtasks: ['Dataset/sinais + visualização no tempo', 'Extração espectral (FFT com NumPy/SciPy)', 'Modelo ML/PyTorch + avaliação', 'README científico no GitHub'] },
+      { id: 'p_esp32', title: 'Calculadora Acessível (ESP32-S3)', tag: 'Embarcados • Social', subtasks: ['Diagrama de blocos e componentes', 'Código C/C++ organizado e comentado', 'README técnico no GitHub'] },
+      { id: 'p_lattes', title: 'Currículo Lattes Atualizado', tag: 'ET1 • Acadêmico', subtasks: ['Formação UFPA e ensino médio', 'Olimpíadas científicas e prêmios', 'Projetos, idiomas e minicursos'] },
+      { id: 'p_carta', title: 'Carta de Apresentação (1 página)', tag: 'ET1 • Obrigatório', subtasks: ['Rascunho v1 estruturado', 'Inclusão de projetos e artigos LASSE', 'Revisão final dentro de 1 página'] }
+    ];
+
+    // 12 Perguntas Prováveis da Banca (ET3 — 50% da nota)
+    const INTERVIEW_QUESTIONS = [
+      { id: 'iq_1', cat: 'Perfil', q: 'Fale sobre você em 2 minutos e explique por que deseja ingressar no LASSE agora (3º semestre).', evalTip: 'Clareza, objetividade, maturidade acadêmica (CRG, olimpíadas) e alinhamento real com pesquisa.' },
+      { id: 'iq_2', cat: 'Pesquisa', q: 'Quais linhas de pesquisa ou projetos do LASSE (Aldebaro Klautau, Ilan Correa, Adalbery Castro) mais chamaram sua atenção?', evalTip: 'Se você pesquisou o laboratório de verdade e sabe citar um tema ou artigo concreto.' },
+      { id: 'iq_3', cat: 'Técnica IA', q: 'No seu SMS Spam Classifier, por que você escolheu Naive Bayes e como garantiu que não houve overfitting nem data leakage?', evalTip: 'Domínio prático de pipeline, split adequado, métricas além da acurácia e raciocínio crítico.' },
+      { id: 'iq_4', cat: 'Técnica IA', q: 'Se você recebesse um dataset desbalanceado (98% negativos, 2% positivos), por que a acurácia não bastaria e o que você faria?', evalTip: 'Saber citar Precision, Recall, F1-Score, Stratified Split, ajuste de threshold ou reamostragem.' },
+      { id: 'iq_5', cat: 'Técnica IA', q: 'Explique o que você construiu no seu mini-projeto de IA + Sinais/Áudio e qual foi o maior aprendizado técnico.', evalTip: 'Capacidade de conectar IA a sinais/engenharia (FFT, features espectrais, avaliação rigorosa).' },
+      { id: 'iq_6', cat: 'Técnica IA', q: 'Quando vale a pena usar aprendizado semi-supervisionado ou Transfer Learning em um projeto com poucos dados rotulados?', evalTip: 'Maturidade científica para lidar com escassez de dados — cenário comum em pesquisa real.' },
+      { id: 'iq_7', cat: 'Engenharia', q: 'No projeto da Calculadora Acessível com ESP32-S3, qual foi sua responsabilidade na programação e o maior desafio enfrentado?', evalTip: 'Trabalho em equipe, autonomia em sistemas embarcados/C e foco em resolver problemas reais.' },
+      { id: 'iq_8', cat: 'Ferramentas', q: 'Qual é a sua experiência prática com Linux, Git e Docker no dia a dia?', evalTip: 'Se você consegue trabalhar em servidores Linux/SSH e ambientes reproduzíveis sem travar.' },
+      { id: 'iq_9', cat: 'Rotina', q: 'O edital exige 20 horas semanais. Como você pretende conciliar o LASSE com Engenharia da Computação mantendo o CRG alto?', evalTip: 'Comprometimento real e organização de agenda para não abandonar o laboratório nas provas.' },
+      { id: 'iq_10', cat: 'Comportamental', q: 'Conte uma situação em que você travou em um problema técnico ou código complexo. Como você resolveu?', evalTip: 'Autonomia para depurar, ler documentação/papers e pedir ajuda de forma estruturada.' },
+      { id: 'iq_11', cat: 'Futuro', q: 'Como a iniciação científica no LASSE se conecta com seus planos de médio e longo prazo (BRAFITEC, mestrado, carreira)?', evalTip: 'Visão de médio/longo prazo e se você pretende ficar no laboratório após os 6 meses de treinamento.' },
+      { id: 'iq_12', cat: 'Banca', q: 'Você tem alguma pergunta para nós sobre o treinamento de 6 meses ou os projetos do LASSE?', evalTip: 'Interesse genuíno: fazer 1 ou 2 perguntas inteligentes sobre metodologia, equipe ou projetos ativos.' }
+    ];
+
+    // =========================================================================
+    // 2. GERAÇÃO DOS 84 DIAS (21/12/2026 a 14/03/2027)
+    // =========================================================================
+    const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    const DAY_NAMES = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
+    const DAY_SHORT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+    const MONTH_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+    function parseLocalDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDateISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateBR(dateStr) {
+      const d = parseLocalDate(dateStr);
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+
+    function formatDatePretty(dateStr) {
+      const d = parseLocalDate(dateStr);
+      return `${d.getDate()} de ${MONTH_SHORT[d.getMonth()]} de ${d.getFullYear()}`;
+    }
+
+    const ALL_DAYS = [];
+    (function build84Days() {
+      const start = parseLocalDate(START_DATE_STR);
+      for (let i = 0; i < 84; i++) {
+        const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        const dateStr = formatDateISO(cur);
+        const week = Math.floor(i / 7) + 1;
+        const dowIdx = i % 7;
+        const dayKey = DAY_KEYS[dowIdx];
+        const phase = PHASES.find(p => p.weeks.includes(week));
+        const content = WEEKLY_CURRICULUM[week][dayKey];
+        ALL_DAYS.push({
+          index: i,
+          dayNum: i + 1,
+          dateStr,
+          week,
+          dowIdx,
+          dayName: DAY_NAMES[dowIdx],
+          dayShort: DAY_SHORT[dowIdx],
+          phaseId: phase.id,
+          phaseName: phase.name,
+          isHoliday: HOLIDAY_DATES.has(dateStr),
+          isCompensatedRest: COMPENSATED_REST_DATES.has(dateStr),
+          isWeekendComp: WEEKEND_COMP_DATES.has(dateStr),
+          b1: content.b1,
+          b2: content.b2 || null
+        });
+      }
+    })();
+
+    // =========================================================================
+    // 3. ESTADO DA APLICAÇÃO & PERSISTÊNCIA NA NUVEM (FIREBASE FIRESTORE)
+    // =========================================================================
+    function detectInitialDayIndex() {
+      const todayStr = formatDateISO(new Date());
+      const found = ALL_DAYS.findIndex(d => d.dateStr === todayStr);
+      if (found !== -1) return found;
+      if (todayStr < START_DATE_STR) return 0;
+      return 83;
+    }
+
+    function getDefaultState() {
+      return {
+        theme: 'light',
+        activeTab: 'hoje',
+        selectedDayIndex: detectInitialDayIndex(),
+        selectedScheduleWeek: 1,
+        selectedSchedulePhase: 0,
+        editalFilter: 'all',
+        timerSound: true,
+        maintenanceOpen: false,
+        checkedTasks: {},
+        dayNotes: {},
+        minicursoDays: {},
+        syllabus: {},
+        pdfDocs: {},
+        portfolio: {},
+        articles: [
+          { id: 'art_1', title: 'Exemplo: User Scheduling & Beam-Selection with RL (LASSE/UFPA)', author: 'Aldebaro Klautau et al.', note: 'Anotar problema, método e resultado principal.' }
+        ],
+        interviews: {},
+        formula: { et1: 8.5, et2: 8.0, et3: 8.5, bonusCrg: true, bonusLang: true, bonusTech: false },
+        studyMinutes: 0,
+        simulados: [
+          { id: 'sim_2024', name: 'Prova LASSE 2024 (Oficial)', status: 'Pendente', date: '', timeMin: '', scores: { ing: 0, log: 0, lin: 0, cal: 0, ia: 0 }, total: null, errors: '' },
+          { id: 'sim_2025', name: 'Prova LASSE 2025 (Oficial)', status: 'Pendente', date: '', timeMin: '', scores: { ing: 0, log: 0, lin: 0, cal: 0, ia: 0 }, total: null, errors: '' },
+          { id: 'sim_inedito', name: 'Simulado Inédito (Fase 4)', status: 'Pendente', date: '', timeMin: '', scores: { ing: 0, log: 0, lin: 0, cal: 0, ia: 0 }, total: null, errors: '' }
+        ]
+      };
+    }
+
+    let state = getDefaultState();
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let plannerDocRef = null;
+    let saveDebounceTimer = null;
+    let isRemoteSyncing = false;
+    let unsubscribeSnapshot = null;
+
+    function setSyncStatus(status) {
+      const desktopEl = document.getElementById('sync-status-desktop');
+      const mobileEl = document.getElementById('sync-status-mobile');
+      const map = {
+        synced: { text: '☁️ Sincronizado', short: '☁️', cls: 'text-emerald-600 dark:text-emerald-400' },
+        saving: { text: '⏳ Salvando...', short: '⏳', cls: 'text-amber-600 dark:text-amber-400' },
+        offline: { text: '⚠️ Offline/Local', short: '⚠️', cls: 'text-slate-500 dark:text-slate-400' }
+      };
+      const cfg = map[status] || map.offline;
+      if (desktopEl) {
+        desktopEl.textContent = cfg.text;
+        desktopEl.className = `font-semibold ${cfg.cls}`;
+      }
+      if (mobileEl) {
+        mobileEl.textContent = cfg.short;
+        mobileEl.title = cfg.text;
+      }
+    }
+
+    async function persistToCloudNow() {
+      if (!currentUser || !plannerDocRef) {
+        setSyncStatus('offline');
+        return;
+      }
+      setSyncStatus('saving');
+      try {
+        await setDoc(plannerDocRef, {
+          payload: JSON.stringify(state),
+          updatedAt: Date.now()
+        }, { merge: true });
+        setSyncStatus('synced');
+      } catch (err) {
+        console.error('Erro ao salvar na nuvem:', err);
+        setSyncStatus('offline');
+      }
+    }
+
+    function saveState(debounced = false) {
+      updateGlobalProgressUI();
+      if (!currentUser || !plannerDocRef) {
+        setSyncStatus('offline');
+        return;
+      }
+      if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+      if (debounced) {
+        setSyncStatus('saving');
+        saveDebounceTimer = setTimeout(() => {
+          persistToCloudNow();
+        }, 600);
+      } else {
+        persistToCloudNow();
+      }
+    }
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          setSyncStatus('offline');
+          return;
+        }
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Regra 3: Autenticar ANTES de qualquer operação no Firestore
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          setSyncStatus('offline');
+          return;
+        }
+
+        // Regra 1: Caminho estrito /artifacts/{appId}/users/{userId}/{collectionName}/{docId}
+        const userId = currentUser.uid;
+        plannerDocRef = doc(db, 'artifacts', appId, 'users', userId, 'planner_state', 'main');
+
+        // Escuta em tempo real com callback de erro obrigatório
+        unsubscribeSnapshot = onSnapshot(
+          plannerDocRef,
+          (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              if (data && data.payload) {
+                try {
+                  const parsed = JSON.parse(data.payload);
+                  isRemoteSyncing = true;
+                  state = { ...getDefaultState(), ...parsed };
+                  applyTheme();
+                  renderNav();
+                  renderMain();
+                  updateGlobalProgressUI();
+                  isRemoteSyncing = false;
+                } catch (parseErr) {
+                  console.error('Erro ao ler dados da nuvem:', parseErr);
+                }
+              }
+            }
+            setSyncStatus('synced');
+          },
+          (err) => {
+            console.error('Erro no listener Firestore:', err);
+            setSyncStatus('offline');
+          }
+        );
+      } catch (err) {
+        console.error('Erro ao inicializar nuvem:', err);
+        setSyncStatus('offline');
+      }
+    }
+
+    // =========================================================================
+    // 4. CRONÔMETRO INTEGRADO (POMODORO / FOCO LONGO / SIMULADO LASSE 100m)
+    // =========================================================================
+    const TIMER_MODES = {
+      pomodoro: { label: 'Pomodoro (25m)', sec: 25 * 60 },
+      focus: { label: 'Foco Longo (50m)', sec: 50 * 60 },
+      simulado: { label: 'Simulado LASSE (100m)', sec: 100 * 60 }
+    };
+
+    let timerState = {
+      mode: 'focus',
+      remaining: TIMER_MODES.focus.sec,
+      running: false,
+      intervalId: null,
+      elapsedSec: 0
+    };
+
+    function setTimerMode(mode) {
+      if (!TIMER_MODES[mode]) return;
+      pauseTimer();
+      timerState.mode = mode;
+      timerState.remaining = TIMER_MODES[mode].sec;
+      timerState.elapsedSec = 0;
+      renderMain();
+    }
+
+    function pauseTimer() {
+      timerState.running = false;
+      if (timerState.intervalId) {
+        clearInterval(timerState.intervalId);
+        timerState.intervalId = null;
+      }
+      renderTimerDisplay();
+    }
+
+    function playTimerBeep() {
+      if (!state.timerSound) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {}
+    }
+
+    function toggleTimerSound() {
+      state.timerSound = !state.timerSound;
+      saveState();
+      renderMain();
+    }
+
+    function toggleTimer() {
+      if (timerState.running) {
+        pauseTimer();
+      } else {
+        timerState.running = true;
+        timerState.intervalId = setInterval(() => {
+          if (timerState.remaining > 0) {
+            timerState.remaining--;
+            timerState.elapsedSec++;
+            if (timerState.elapsedSec % 60 === 0) {
+              state.studyMinutes = (state.studyMinutes || 0) + 1;
+              saveState();
+            }
+            renderTimerDisplay();
+          } else {
+            pauseTimer();
+            playTimerBeep();
+            showToast('Tempo concluído! Minutos registrados no seu perfil.', '🎉');
+          }
+        }, 1000);
+        renderTimerDisplay();
+      }
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerState.remaining = TIMER_MODES[timerState.mode].sec;
+      timerState.elapsedSec = 0;
+      renderTimerDisplay();
+    }
+
+    function renderTimerDisplay() {
+      const disp = document.getElementById('timer-display');
+      const btn = document.getElementById('timer-toggle-btn');
+      if (disp) {
+        const m = Math.floor(timerState.remaining / 60);
+        const s = timerState.remaining % 60;
+        disp.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+      if (btn) {
+        btn.textContent = timerState.running ? 'Pausar' : 'Iniciar';
+        btn.className = timerState.running
+          ? 'px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white transition-colors'
+          : 'px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors';
+      }
+    }
+
+    // =========================================================================
+    // 5. UTILITÁRIOS (TOAST, CLIPBOARD, MODAL, CÁLCULOS DE PROGRESSO)
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg, icon = '✅') {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      el.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 2800);
+    }
+
+    function copyTextToClipboard(text, successMsg = 'Prompt copiado! Cole no Gemini.') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, '📋');
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente.', '⚠️');
+      }
+      document.body.removeChild(ta);
+    }
+
+    let modalCallback = null;
+    function openModal(title, desc, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      modalCallback = onConfirm;
+      const modal = document.getElementById('custom-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('custom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      modalCallback = null;
+    }
+
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      if (modalCallback) modalCallback();
+      closeModal();
+    });
+
+    function getTopicMasteryId(topicId) {
+      const val = state.syllabus[topicId];
+      if (typeof val === 'string') return val;
+      if (val && typeof val === 'object') {
+        const cnt = (val.t ? 1 : 0) + (val.e ? 1 : 0) + (val.r ? 1 : 0);
+        if (cnt === 3) return 'mastered';
+        if (cnt === 2) return 'reviewed';
+        if (cnt === 1) return 'studying';
+      }
+      return 'none';
+    }
+
+    function getWeightedSyllabusPct() {
+      let weightedSum = 0;
+      let totalWeightAll = 0;
+      SYLLABUS_DATA.forEach(sec => {
+        totalWeightAll += sec.totalWeight;
+        let secPctSum = 0;
+        sec.topics.forEach(t => {
+          const mId = getTopicMasteryId(t.id);
+          const lvl = MASTERY_LEVELS.find(l => l.id === mId) || MASTERY_LEVELS[0];
+          secPctSum += lvl.pct;
+        });
+        const secAvg = sec.topics.length ? (secPctSum / sec.topics.length) : 0;
+        weightedSum += (secAvg / 100) * sec.totalWeight;
+      });
+      return totalWeightAll ? Math.round((weightedSum / totalWeightAll) * 100) : 0;
+    }
+
+    function getDaysUntil(targetStr) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const target = parseLocalDate(targetStr);
+      return Math.max(0, Math.ceil((target - today) / (1000 * 60 * 60 * 24)));
+    }
+
+    function getDayTaskKeys(day) {
+      const keys = [];
+      day.b1.tasks.forEach((_, idx) => keys.push(`${day.index}_b1_${idx}`));
+      const mini = state.minicursoDays[day.dateStr];
+      if (day.b2 && !(mini && mini.active)) {
+        day.b2.tasks.forEach((_, idx) => keys.push(`${day.index}_b2_${idx}`));
+      } else if (mini && mini.active) {
+        keys.push(`${day.index}_mini_0`);
+      }
+      return keys;
+    }
+
+    function getDayCompletion(day) {
+      const keys = getDayTaskKeys(day);
+      if (keys.length === 0) return { done: 0, total: 0, pct: 0, status: 'pending' };
+      const done = keys.filter(k => state.checkedTasks[k]).length;
+      const pct = Math.round((done / keys.length) * 100);
+      const status = done === 0 ? 'pending' : (done === keys.length ? 'done' : 'partial');
+      return { done, total: keys.length, pct, status };
+    }
+
+    function getOverallStats() {
+      let completedDays = 0;
+      let totalTasks = 0;
+      let doneTasks = 0;
+      let streak = 0;
+      let maxStreak = 0;
+
+      ALL_DAYS.forEach(d => {
+        const c = getDayCompletion(d);
+        totalTasks += c.total;
+        doneTasks += c.done;
+        if (c.status === 'done') {
+          completedDays++;
+          streak++;
+          if (streak > maxStreak) maxStreak = streak;
+        } else {
+          streak = 0;
+        }
+      });
+
+      const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+      const hours = (state.studyMinutes / 60).toFixed(1);
+      return { completedDays, totalTasks, doneTasks, pct, maxStreak, hours };
+    }
+
+    function renderGlobalKpiBar() {
+      const el = document.getElementById('global-kpi-bar');
+      if (!el) return;
+      const stats = getOverallStats();
+      const syllabusPct = getWeightedSyllabusPct();
+      const daysClasses = getDaysUntil(CLASSES_RETURN_STR);
+      const daysEdital = getDaysUntil(EDITAL_FORECAST_STR);
+
+      el.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Cronograma</p>
+            <p class="font-display font-extrabold text-lg text-slate-900 dark:text-white mt-0.5">${stats.completedDays}/84d <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">(${stats.pct}%)</span></p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Edital (37 pts)</p>
+            <p class="font-display font-extrabold text-lg text-emerald-600 dark:text-emerald-400 mt-0.5">${syllabusPct}%</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Sequência</p>
+            <p class="font-display font-extrabold text-lg text-amber-500 mt-0.5">🔥 ${stats.maxStreak} dias</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Aulas UFPA (15/03)</p>
+            <p class="font-display font-extrabold text-lg text-slate-900 dark:text-white mt-0.5">${daysClasses} dias</p>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Prev. Edital (04/08)</p>
+            <p class="font-display font-extrabold text-lg text-indigo-600 dark:text-indigo-400 mt-0.5">${daysEdital} dias</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateGlobalProgressUI() {
+      const stats = getOverallStats();
+      const sPct = document.getElementById('sidebar-progress-pct');
+      const sBar = document.getElementById('sidebar-progress-bar');
+      const sHrs = document.getElementById('sidebar-hours');
+      const mPill = document.getElementById('mobile-progress-pill');
+      if (sPct) sPct.textContent = `${stats.pct}%`;
+      if (sBar) sBar.style.width = `${stats.pct}%`;
+      if (sHrs) sHrs.textContent = `${stats.hours}h`;
+      if (mPill) mPill.textContent = `${stats.pct}%`;
+      renderGlobalKpiBar();
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const isDark = state.theme === 'dark';
+      html.classList.toggle('dark', isDark);
+      const icon = isDark ? '☀️' : '🌙';
+      const label = isDark ? 'Modo Claro' : 'Modo Escuro';
+      const dIcon = document.getElementById('theme-icon-desktop');
+      const dLabel = document.getElementById('theme-label-desktop');
+      const mIcon = document.getElementById('theme-icon-mobile');
+      if (dIcon) dIcon.textContent = icon;
+      if (dLabel) dLabel.textContent = label;
+      if (mIcon) mIcon.textContent = icon;
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    // =========================================================================
+    // 6. NAVEGAÇÃO
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'hoje', label: 'Hoje', short: 'Hoje', icon: '📅' },
+      { id: 'cronograma', label: 'Cronograma (12 Sem)', short: '12 Sem', icon: '🗓️' },
+      { id: 'edital', label: 'Edital Verticalizado', short: 'Edital', icon: '🎯' },
+      { id: 'et1_et3', label: 'ET1, Portfólio & ET3', short: 'ET1/ET3', icon: '🚀' },
+      { id: 'simulados', label: 'Simulados & Dados', short: 'Simulados', icon: '📊' }
+    ];
+
+    function setTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      renderNav();
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNav() {
+      const dNav = document.getElementById('desktop-nav');
+      const mNav = document.getElementById('mobile-nav');
+      dNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button onclick="setTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+            active
+              ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold shadow-sm ring-1 ring-indigo-200/70 dark:ring-indigo-800/60'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-200'
+          }">
+            <span class="text-base">${item.icon}</span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      mNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button onclick="setTab('${item.id}')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium transition-colors ${
+            active ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/50 font-semibold' : 'text-slate-500 dark:text-slate-400'
+          }">
+            <span class="text-base leading-none mb-1">${item.icon}</span>
+            <span>${item.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. RENDERIZAÇÃO DAS ABAS
+    // =========================================================================
+    function renderMain() {
+      const container = document.getElementById('main-content');
+      if (state.activeTab === 'hoje') container.innerHTML = renderHojeTab();
+      else if (state.activeTab === 'cronograma') container.innerHTML = renderCronogramaTab();
+      else if (state.activeTab === 'edital') container.innerHTML = renderEditalTab();
+      else if (state.activeTab === 'et1_et3') container.innerHTML = renderEt1Et3Tab();
+      else if (state.activeTab === 'simulados') container.innerHTML = renderSimuladosTab();
+
+      if (state.activeTab === 'hoje') renderTimerDisplay();
+    }
+
+    // --- ABA 1: HOJE ---
+    function renderHojeTab() {
+      const day = ALL_DAYS[state.selectedDayIndex] || ALL_DAYS[0];
+      const comp = getDayCompletion(day);
+      const todayStr = formatDateISO(new Date());
+      const isBeforeStart = todayStr < START_DATE_STR;
+      const mini = state.minicursoDays[day.dateStr] || { active: false, name: '' };
+
+      const now = new Date();
+      const target = parseLocalDate(CLASSES_RETURN_STR);
+      const diffDays = Math.max(0, Math.ceil((target - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / (1000 * 60 * 60 * 24)));
+
+      return `
+        <div class="space-y-6 fade-in">
+          ${isBeforeStart ? `
+            <div class="bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/70 rounded-2xl p-4 flex items-start gap-3">
+              <span class="text-xl">🚀</span>
+              <div class="text-sm">
+                <p class="font-semibold text-indigo-900 dark:text-indigo-200">Seu cronograma começa segunda-feira, 21/12/2026!</p>
+                <p class="text-indigo-700 dark:text-indigo-300/90 mt-0.5">Estamos exibindo o <strong>Dia 1</strong> para você já visualizar suas metas e se preparar. Você pode navegar por qualquer um dos 84 dias abaixo.</p>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Cabeçalho do Dia -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${day.phaseName}</span>
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Semana ${day.week}/12 • Dia ${day.dayNum}/84</span>
+                  ${day.isHoliday ? `<span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300">🎄 Ritmo Reduzido de Festas</span>` : ''}
+                  ${day.isCompensatedRest ? `<span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300">🌿 Folga Compensada</span>` : ''}
+                  ${day.isWeekendComp ? `<span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300">🎄 Compensação de Natal</span>` : ''}
+                </div>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">${day.dayName}, ${formatDatePretty(day.dateStr)}</h2>
+              </div>
+
+              <!-- Navegação entre dias -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="goToToday()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors">Ir para Hoje</button>
+                <button onclick="changeDay(-1)" ${day.index === 0 ? 'disabled' : ''} class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors" title="Dia anterior">◀</button>
+                <select onchange="jumpToDay(this.value)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-semibold border-none focus:ring-2 focus:ring-indigo-500">
+                  ${ALL_DAYS.map(d => `<option value="${d.index}" ${d.index === day.index ? 'selected' : ''}>Dia ${d.dayNum} (${d.dayShort} ${formatDateBR(d.dateStr).slice(0,5)})</option>`).join('')}
+                </select>
+                <button onclick="changeDay(1)" ${day.index === 83 ? 'disabled' : ''} class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors" title="Próximo dia">▶</button>
+              </div>
+            </div>
+
+            ${day.isHoliday ? `
+              <div class="mt-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs sm:text-sm text-amber-800 dark:text-amber-200">
+                <strong>Nota de Festas:</strong> Dia opcional de ritmo reduzido (faça apenas o Bloco 1 leve ou tire o dia para descansar — as 12 semanas já absorvem essa folga!).
+              </div>
+            ` : ''}
+
+            <!-- Progresso do Dia + Contagem Regressiva -->
+            <div class="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+              <div class="sm:col-span-2">
+                <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-slate-500 dark:text-slate-400">Progresso de hoje (${comp.done}/${comp.total} tarefas)</span>
+                  <span class="${comp.pct === 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'}">${comp.pct}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full ${comp.pct === 100 ? 'bg-emerald-500' : 'bg-indigo-600'} rounded-full transition-all duration-300" style="width: ${comp.pct}%"></div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between sm:justify-end gap-3">
+                <div class="text-left sm:text-right">
+                  <p class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Volta às aulas UFPA</p>
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-200">Faltam ${diffDays} dias</p>
+                </div>
+                <button onclick="copyDayPrompt(${day.index})" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors flex items-center gap-1.5">
+                  <span>✨</span> Prompt do Dia
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid: Blocos de Estudo -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Bloco 1 -->
+            ${renderStudyBlockCard(day, 'b1', day.b1)}
+
+            <!-- Bloco 2 ou Modo Minicurso LASSE -->
+            ${day.b2 ? `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border ${mini.active ? 'border-amber-400 dark:border-amber-600 ring-1 ring-amber-400/30' : 'border-slate-200 dark:border-slate-800'} p-5 shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${mini.active ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' : 'bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300'}">
+                        ${mini.active ? '🎓 Modo Minicurso LASSE' : `Bloco 2 • ${day.b2.tag}`}
+                      </span>
+                      ${!mini.active && day.b2.focusEdital ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300">★ Foco Edital</span>` : ''}
+                      <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">⏱ ${mini.active ? 'Prioridade Máxima' : day.b2.dur}</span>
+                    </div>
+                    <button onclick="toggleMinicurso('${day.dateStr}')" class="text-xs font-semibold px-2.5 py-1 rounded-lg border transition-colors ${
+                      mini.active
+                        ? 'border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300'
+                        : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    }">
+                      ${mini.active ? 'Desativar Minicurso' : '🎓 Minicurso LASSE'}
+                    </button>
+                  </div>
+
+                  ${mini.active ? `
+                    <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Participação em Minicurso Oficial do LASSE</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Prioridade máxima para pontuação na ET1 e networking direto com a banca da ET3. Substitui o Bloco 2 de hoje.</p>
+                    <div class="mt-4 space-y-3">
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Nome do Minicurso:</label>
+                        <input type="text" value="${escapeHtml(mini.name || '')}" oninput="updateMinicursoName('${day.dateStr}', this.value)" placeholder="Ex.: Minicurso de Docker / IA Aplicada do LASSE" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-amber-500 outline-none" />
+                      </div>
+                      <label class="flex items-start gap-3 p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 cursor-pointer">
+                        <input type="checkbox" ${state.checkedTasks[`${day.index}_mini_0`] ? 'checked' : ''} onchange="toggleTask('${day.index}_mini_0')" class="mt-0.5 w-4 h-4 rounded text-amber-600 focus:ring-amber-500" />
+                        <span class="text-sm ${state.checkedTasks[`${day.index}_mini_0`] ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-200'}">Participei do minicurso, tirei dúvidas e salvei o certificado para a ET1.</span>
+                      </label>
+                    </div>
+                  ` : `
+                    <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">${day.b2.title}</h3>
+                    <div class="mt-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+                      <strong class="text-teal-600 dark:text-teal-400">💡 Dica de foco:</strong> ${day.b2.tip}
+                    </div>
+                    <div class="mt-4 space-y-2.5">
+                      ${day.b2.tasks.map((t, idx) => {
+                        const k = `${day.index}_b2_${idx}`;
+                        const checked = !!state.checkedTasks[k];
+                        return `
+                          <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition-colors">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTask('${k}')" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                            <span class="text-sm leading-snug ${checked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">${t}</span>
+                          </label>
+                        `;
+                      }).join('')}
+                    </div>
+                  `}
+                </div>
+
+                ${!mini.active ? `
+                  <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+                    <button onclick="copyBlockPrompt(${day.index}, 'b2')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors flex items-center gap-1.5">
+                      <span>📋</span> Copiar Prompt para o Gemini
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : `
+              <!-- Card especial de Descanso / Domingo -->
+              <div class="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/30 rounded-2xl border border-emerald-200/70 dark:border-emerald-800/50 p-6 flex flex-col justify-center items-center text-center">
+                <span class="text-4xl mb-3">🌿</span>
+                <h3 class="font-display font-bold text-lg text-emerald-900 dark:text-emerald-200">${day.isCompensatedRest ? 'Folga Estratégica & Recarga' : 'Domingo Leve & Recuperação'}</h3>
+                <p class="text-sm text-emerald-800/80 dark:text-emerald-300/80 mt-1.5 max-w-sm">
+                  ${day.dateStr === '2026-12-25'
+                    ? 'Pausa de Natal em família! O conteúdo foi redistribuído no <strong>Caminho 2</strong> entre sábado (26/12) e domingo (27/12), mantendo a Semana 2 100% no prazo.'
+                    : day.isCompensatedRest
+                      ? 'Folga combinada após a maratona do Dia 2. Os blocos de estudo foram redistribuídos na Semana 1 mantendo o cronograma 100% em dia!'
+                      : 'Consistência vence intensidade. Faça apenas os 30 min de treino para a <strong>Entrevista (ET3 — 50% da nota)</strong> e descanse o resto do dia para manter o ritmo nas 12 semanas.'}
+                </p>
+              </div>
+            `}
+          </div>
+
+          <!-- Cronômetro Integrado + Anotações Rápidas -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Cronômetro -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display font-bold text-base flex items-center gap-2"><span>⏱️</span> Cronômetro de Estudo</h3>
+                <div class="flex items-center gap-2">
+                  <button onclick="toggleTimerSound()" class="text-xs px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700" title="Alerta sonoro ao finalizar">${state.timerSound ? '🔔 Som On' : '🔕 Som Off'}</button>
+                  <span class="text-xs font-medium text-slate-500 dark:text-slate-400"><strong class="text-indigo-600 dark:text-indigo-400">${(state.studyMinutes / 60).toFixed(1)}h</strong></span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                ${Object.entries(TIMER_MODES).map(([k, cfg]) => `
+                  <button onclick="setTimerMode('${k}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                    timerState.mode === k
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }">${cfg.label}</button>
+                `).join('')}
+              </div>
+              <div class="flex items-center justify-between gap-4 bg-slate-50 dark:bg-slate-800/70 rounded-xl p-4 border border-slate-100 dark:border-slate-800">
+                <span id="timer-display" class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-slate-900 dark:text-white tabular-nums">50:00</span>
+                <div class="flex items-center gap-2">
+                  <button id="timer-toggle-btn" onclick="toggleTimer()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">Iniciar</button>
+                  <button onclick="resetTimer()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">Resetar</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Anotações do Dia -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-display font-bold text-base flex items-center gap-2"><span>📝</span> Anotações Rápidas do Dia</h3>
+                <span class="text-[11px] text-slate-400">Salvo na nuvem automaticamente</span>
+              </div>
+              <textarea oninput="updateDayNote('${day.dateStr}', this.value)" rows="4" placeholder="Anote dúvidas, fórmulas, comandos ou aprendizados de hoje..." class="flex-1 w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none resize-none">${escapeHtml(state.dayNotes[day.dateStr] || '')}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudyBlockCard(day, blockKey, block) {
+      return `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                  ${!day.b2 ? block.tag : `Bloco 1 • ${block.tag}`}
+                </span>
+                ${block.focusEdital ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300">★ Foco Edital</span>` : ''}
+              </div>
+              <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">⏱ ${block.dur}</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">${block.title}</h3>
+            <div class="mt-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+              <strong class="text-indigo-600 dark:text-indigo-400">💡 Dica de foco:</strong> ${block.tip}
+            </div>
+            <div class="mt-4 space-y-2.5">
+              ${block.tasks.map((t, idx) => {
+                const k = `${day.index}_${blockKey}_${idx}`;
+                const checked = !!state.checkedTasks[k];
+                return `
+                  <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition-colors">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTask('${k}')" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span class="text-sm leading-snug ${checked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">${t}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+            <button onclick="copyBlockPrompt(${day.index}, '${blockKey}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors flex items-center gap-1.5">
+              <span>📋</span> Copiar Prompt para o Gemini
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- ABA 2: CRONOGRAMA (12 SEMANAS) ---
+    function renderCronogramaTab() {
+      const selWeek = state.selectedScheduleWeek || 1;
+      const weekDays = ALL_DAYS.filter(d => d.week === selWeek);
+      const curPhase = PHASES.find(p => p.weeks.includes(selWeek));
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div>
+            <h2 class="font-display font-extrabold text-2xl text-slate-900 dark:text-white">Cronograma — Modo Férias (12 Semanas)</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">21/12/2026 a 14/03/2027 • Clique em qualquer dia para abrir na tela principal.</p>
+          </div>
+
+          <!-- Cards das 4 Fases -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${PHASES.map(p => {
+              const pDays = ALL_DAYS.filter(d => d.phaseId === p.id);
+              const doneCount = pDays.filter(d => getDayCompletion(d).status === 'done').length;
+              const isCurrent = p.id === curPhase.id;
+              return `
+                <button onclick="selectScheduleWeek(${p.weeks[0]})" class="text-left p-4 rounded-2xl border transition-all ${
+                  isCurrent
+                    ? 'bg-indigo-50/70 dark:bg-indigo-950/40 border-indigo-300 dark:border-indigo-700 shadow-sm'
+                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-200 dark:hover:border-indigo-800'
+                }">
+                  <div class="flex items-center justify-between text-xs font-bold mb-1">
+                    <span class="text-indigo-600 dark:text-indigo-400">Sem ${p.weeks[0]}–${p.weeks[p.weeks.length-1]}</span>
+                    <span class="text-slate-500 dark:text-slate-400">${doneCount}/${pDays.length}d</span>
+                  </div>
+                  <p class="font-display font-bold text-sm text-slate-900 dark:text-white leading-snug">${p.name.replace(/^Fase \d — /, '')}</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${p.range}</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Seletor de Semanas 1..12 -->
+          <div class="flex flex-wrap gap-1.5">
+            ${Array.from({ length: 12 }, (_, i) => i + 1).map(w => {
+              const active = w === selWeek;
+              return `
+                <button onclick="selectScheduleWeek(${w})" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                  active
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }">Sem ${w}</button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Grade dos 7 Dias da Semana Selecionada -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${weekDays.map(d => {
+              const comp = getDayCompletion(d);
+              const badge = comp.status === 'done'
+                ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Concluído</span>'
+                : comp.status === 'partial'
+                  ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">Em andamento (${comp.pct}%)</span>`
+                  : '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Pendente</span>';
+              return `
+                <div onclick="openDayFromSchedule(${d.index})" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 hover:border-indigo-400 dark:hover:border-indigo-600 hover:shadow-md transition-all cursor-pointer">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="font-display font-bold text-sm text-slate-900 dark:text-white">${d.dayName} • ${formatDateBR(d.dateStr).slice(0,5)}</span>
+                    ${badge}
+                  </div>
+                  <div class="space-y-1.5 text-xs">
+                    <p class="text-slate-700 dark:text-slate-300"><strong class="text-indigo-600 dark:text-indigo-400">${d.b1.tag}:</strong> ${d.b1.title}</p>
+                    ${d.b2 ? `<p class="text-slate-600 dark:text-slate-400"><strong class="text-teal-600 dark:text-teal-400">${d.b2.tag}:</strong> ${d.b2.title}</p>` : `<p class="text-emerald-600 dark:text-emerald-400">${d.isCompensatedRest ? '🌿 Folga compensada (Semana 2 100% no prazo)' : '🌿 Descanso estratégico após 30 min de ET3'}</p>`}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Card Recolhível: Modo Manutenção (15/mar a Ago/2027) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <button onclick="toggleMaintenance()" class="w-full p-5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Pós-Férias • 15/03/2027 a Ago/2027</span>
+                <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white mt-0.5">Modo Manutenção (Protegendo o CRG ≥ 9,0 na UFPA)</h3>
+              </div>
+              <span class="text-xl text-slate-400">${state.maintenanceOpen ? '▲' : '▼'}</span>
+            </button>
+            ${state.maintenanceOpen ? `
+              <div class="px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                <p>Com as aulas da UFPA voltando em <strong>15/03/2027</strong>, a prioridade número 1 passa a ser manter o <strong>CRG ≥ 9,0</strong> (+10% de bônus na ET1) enquanto você mantém a base das férias fresca:</p>
+                <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+                  <li><strong>3x na semana (30–40 min):</strong> rotacionar 1 bateria curta de Cálculo/AL, 1 revisão/discursiva de IA e 1 quiz de Linux/Git ou Lógica/Python.</li>
+                  <li><strong>1x por mês (Sábado):</strong> fazer 1 simulado completo cronometrado de 100 minutos para manter o ritmo de prova.</li>
+                  <li><strong>Minicursos do LASSE:</strong> participar sempre que abrir turma no 1º semestre letivo (certificado ET1 + contato com a banca ET3).</li>
+                  <li><strong>Julho/Agosto 2027:</strong> emitir histórico atualizado no SIGAA, montar o PDF único e fazer 2 ensaios finais de entrevista.</li>
+                </ul>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- ABA 3: EDITAL VERTICALIZADO (ET2 — 100% OFICIAL, 37 PONTOS) ---
+    function renderEditalTab() {
+      const filter = state.editalFilter || 'all';
+      const weightedPct = getWeightedSyllabusPct();
+
+      const blocksHtml = SYLLABUS_DATA.map(sec => {
+        let secPctSum = 0;
+        sec.topics.forEach(t => {
+          const lvl = MASTERY_LEVELS.find(l => l.id === getTopicMasteryId(t.id)) || MASTERY_LEVELS[0];
+          secPctSum += lvl.pct;
+        });
+        const pct = Math.round(secPctSum / sec.topics.length);
+
+        const visibleTopics = sec.topics.filter(t => {
+          if (filter === 'attention') return !!t.attention;
+          if (filter === 'pending') return getTopicMasteryId(t.id) !== 'mastered';
+          return true;
+        });
+
+        if (visibleTopics.length === 0) return '';
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">${sec.name}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${sec.questions} questão(ões) • Peso ${sec.weightPerQ} cada • <strong>${sec.totalWeight} pts</strong> de peso total</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-28 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-indigo-600 rounded-full transition-all" style="width: ${pct}%"></div>
+                </div>
+                <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 w-9 text-right">${pct}%</span>
+              </div>
+            </div>
+
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${visibleTopics.map(t => {
+                const mId = getTopicMasteryId(t.id);
+                const curLvl = MASTERY_LEVELS.find(l => l.id === mId) || MASTERY_LEVELS[0];
+                return `
+                  <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="space-y-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        ${t.attention
+                          ? '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300">★ Ponto de Atenção do Edital</span>'
+                          : '<span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Recorrente 24/25</span>'
+                        }
+                      </div>
+                      <p class="text-sm text-slate-700 dark:text-slate-200">${t.name}</p>
+                    </div>
+                    <select onchange="setTopicMastery('${t.id}', this.value)" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 ${curLvl.cls}">
+                      ${MASTERY_LEVELS.map(l => `<option value="${l.id}" ${l.id === mId ? 'selected' : ''}>${l.label}</option>`).join('')}
+                    </select>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display font-extrabold text-2xl text-slate-900 dark:text-white">Edital Verticalizado (100% Oficial)</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Progresso ponderado pelos 37 pontos oficiais (89,2% CB + 10,8% IA) com destaque para os 5 pontos de auditoria do edital.</p>
+            </div>
+            <div class="text-left sm:text-right">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Domínio Ponderado</p>
+              <p class="font-display font-extrabold text-3xl text-indigo-600 dark:text-indigo-400">${weightedPct}%</p>
+            </div>
+          </div>
+
+          <!-- Filtros Rápidos -->
+          <div class="flex flex-wrap gap-2">
+            ${[
+              { id: 'all', label: 'Todos os Tópicos' },
+              { id: 'attention', label: '★ Apenas Pontos de Atenção do Edital' },
+              { id: 'pending', label: 'Pendentes (< 100%)' }
+            ].map(btn => `
+              <button onclick="setEditalFilter('${btn.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                filter === btn.id
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }">${btn.label}</button>
+            `).join('')}
+          </div>
+
+          <div class="space-y-4">
+            ${blocksHtml || '<p class="text-sm text-slate-500 text-center py-8">Nenhum tópico encontrado para este filtro.</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- ABA 4: ET1, PORTFÓLIO & ENTREVISTA (ET3) ---
+    function renderEt1Et3Tab() {
+      const f = state.formula;
+      const bonusMult = 1 + (f.bonusCrg ? 0.1 : 0) + (f.bonusLang ? 0.1 : 0) + (f.bonusTech ? 0.1 : 0);
+      const et1Final = Math.min(10, f.et1 * bonusMult);
+      const notaFinal = (et1Final + 2 * f.et2 + 3 * f.et3) / 6;
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div>
+            <h2 class="font-display font-extrabold text-2xl text-slate-900 dark:text-white">ET1, Portfólio & Entrevista (ET3)</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">ET1 vale 16,7% e a Entrevista (ET3) vale 50% da sua nota final.</p>
+          </div>
+
+          <!-- Simulador da Fórmula Oficial -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
+              <div>
+                <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">🧮 Simulador da Fórmula Oficial</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">Nota Final = (ET1 + 2·ET2 + 3·ET3) / 6</p>
+              </div>
+              <div class="bg-indigo-50 dark:bg-indigo-950/60 px-5 py-3 rounded-2xl border border-indigo-200/70 dark:border-indigo-800/60 text-center">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Nota Final Estimada</p>
+                <p class="font-display font-extrabold text-3xl text-indigo-700 dark:text-indigo-300">${notaFinal.toFixed(2)}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-5">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>ET1 Base (Peso 1)</span>
+                  <span class="text-indigo-600 dark:text-indigo-400">${f.et1.toFixed(1)} → c/ bônus: <strong>${et1Final.toFixed(2)}</strong></span>
+                </div>
+                <input type="range" min="0" max="10" step="0.5" value="${f.et1}" oninput="updateFormula('et1', parseFloat(this.value))" class="w-full accent-indigo-600" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>ET2 Prova (Peso 2)</span>
+                  <span class="text-indigo-600 dark:text-indigo-400"><strong>${f.et2.toFixed(1)}</strong></span>
+                </div>
+                <input type="range" min="0" max="10" step="0.5" value="${f.et2}" oninput="updateFormula('et2', parseFloat(this.value))" class="w-full accent-indigo-600" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>ET3 Entrevista (Peso 3)</span>
+                  <span class="text-emerald-600 dark:text-emerald-400"><strong>${f.et3.toFixed(1)}</strong></span>
+                </div>
+                <input type="range" min="0" max="10" step="0.5" value="${f.et3}" oninput="updateFormula('et3', parseFloat(this.value))" class="w-full accent-emerald-600" />
+              </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-3">
+              <label class="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 cursor-pointer">
+                <input type="checkbox" ${f.bonusCrg ? 'checked' : ''} onchange="updateFormula('bonusCrg', this.checked)" class="rounded text-indigo-600" />
+                <span>+10% CRG ≥ 9,0</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 cursor-pointer">
+                <input type="checkbox" ${f.bonusLang ? 'checked' : ''} onchange="updateFormula('bonusLang', this.checked)" class="rounded text-indigo-600" />
+                <span>+10% Língua Estrangeira</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 cursor-pointer">
+                <input type="checkbox" ${f.bonusTech ? 'checked' : ''} onchange="updateFormula('bonusTech', this.checked)" class="rounded text-indigo-600" />
+                <span>+10% Curso Técnico</span>
+              </label>
+            </div>
+
+            <!-- Barra de Contribuição Real dos Pesos -->
+            <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Peso Real na Nota Final</p>
+              <div class="w-full h-3 rounded-full overflow-hidden flex text-[10px] font-bold text-white">
+                <div style="width: 16.7%" class="bg-sky-500 flex items-center justify-center" title="ET1: 16,7%">ET1 16,7%</div>
+                <div style="width: 33.3%" class="bg-indigo-600 flex items-center justify-center" title="ET2: 33,3%">ET2 33,3%</div>
+                <div style="width: 50%" class="bg-emerald-500 flex items-center justify-center" title="ET3: 50%">ET3 50%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Checklist do PDF Único (ET1) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">📄 Checklist do PDF Único (ET1)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Arquivo único no formato <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">&lt;NOME-DO-CANDIDATO&gt;.pdf</code>. Falta de item obrigatório elimina automaticamente.</p>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                ${PDF_DOCS.filter(d => state.pdfDocs[d.id]).length}/${PDF_DOCS.length} prontos
+              </span>
+            </div>
+            <div class="space-y-2">
+              ${PDF_DOCS.map(doc => `
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors">
+                  <input type="checkbox" ${state.pdfDocs[doc.id] ? 'checked' : ''} onchange="togglePdfDoc('${doc.id}')" class="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+                  <div class="flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-sm font-semibold ${state.pdfDocs[doc.id] ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-200'}">${doc.name}</span>
+                      <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${doc.required ? 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300' : 'bg-teal-100 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300'}">${doc.required ? 'Obrigatório' : 'Opcional / Bônus'}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${doc.note}</p>
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Tracker de Portfólio & Pesquisa -->
+          <div class="space-y-3">
+            <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">🛠️ Entregas de Portfólio & Pesquisa</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${PORTFOLIO_ITEMS.map(item => {
+                const done = item.subtasks.filter((_, i) => state.portfolio[`${item.id}_${i}`]).length;
+                const pct = Math.round((done / item.subtasks.length) * 100);
+                return `
+                  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${item.tag}</span>
+                        <span class="text-xs font-bold ${pct === 100 ? 'text-emerald-600' : 'text-indigo-600 dark:text-indigo-400'}">${pct}%</span>
+                      </div>
+                      <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white mb-3">${item.title}</h4>
+                      <div class="space-y-1.5">
+                        ${item.subtasks.map((st, idx) => {
+                          const k = `${item.id}_${idx}`;
+                          return `
+                            <label class="flex items-start gap-2 text-xs cursor-pointer">
+                              <input type="checkbox" ${state.portfolio[k] ? 'checked' : ''} onchange="togglePortfolio('${k}')" class="mt-0.5 rounded text-indigo-600" />
+                              <span class="${state.portfolio[k] ? 'line-through text-slate-400' : 'text-slate-600 dark:text-slate-300'}">${st}</span>
+                            </label>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Artigos do LASSE Lidos -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white mb-3">📚 Artigos do LASSE Lidos (Repertório ET3)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+              <input id="art-title" type="text" placeholder="Título do artigo" class="px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input id="art-author" type="text" placeholder="Autor / Grupo (ex: Klautau)" class="px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button onclick="addArticle()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">+ Adicionar Artigo</button>
+            </div>
+            <div class="space-y-2">
+              ${state.articles.map(a => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
+                  <div>
+                    <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(a.title)}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(a.author)}</p>
+                  </div>
+                  <button onclick="removeArticle('${a.id}')" class="text-xs text-rose-500 hover:text-rose-600 font-semibold">Remover</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Treinador de Entrevista (ET3) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white mb-1">🎙️ Treinador de Entrevista (ET3 — 50% da Nota)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">12 perguntas realistas de banca do LASSE. Escreva seu roteiro e envie para o Gemini avaliar.</p>
+            <div class="space-y-2.5">
+              ${INTERVIEW_QUESTIONS.map((item, idx) => {
+                const ans = state.interviews[item.id] || '';
+                const filled = ans.trim().length > 10;
+                return `
+                  <details class="group rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <summary class="p-3.5 cursor-pointer flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 list-none">
+                      <div class="flex items-center gap-2.5">
+                        <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${idx + 1}</span>
+                        <span class="text-sm font-medium text-slate-800 dark:text-slate-200">${item.q}</span>
+                      </div>
+                      <span class="text-xs shrink-0 ${filled ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-400'}">${filled ? '✅ Pronto' : '✏️ Escrever'}</span>
+                    </summary>
+                    <div class="p-3.5 pt-2 bg-slate-50/50 dark:bg-slate-800/30 space-y-2.5">
+                      <div class="p-2.5 rounded-lg bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-200">
+                        <strong>🎯 O que a banca avalia:</strong> ${item.evalTip}
+                      </div>
+                      <textarea oninput="updateInterview('${item.id}', this.value)" rows="3" placeholder="Escreva os pontos-chave da sua resposta..." class="w-full p-3 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none">${escapeHtml(ans)}</textarea>
+                      <div class="flex justify-end">
+                        <button onclick="copyInterviewPrompt('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">📋 Copiar pergunta + minha resposta para o Gemini avaliar</button>
+                      </div>
+                    </div>
+                  </details>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- ABA 5: SIMULADOS & DESEMPENHO ---
+    function renderSimuladosTab() {
+      const simPoints = state.simulados.map(sim => {
+        const pts = (sim.scores.ing * 3) + (sim.scores.log * 2) + (sim.scores.lin * 2) + (sim.scores.cal * 2) + (sim.scores.ia * 1);
+        return { name: sim.name, nota: Number(((pts / 37) * 10).toFixed(2)) };
+      });
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div>
+            <h2 class="font-display font-extrabold text-2xl text-slate-900 dark:text-white">Simulados & Desempenho</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Acompanhe sua evolução nas provas de 100 minutos com sincronização automática na nuvem e backup JSON.</p>
+          </div>
+
+          <!-- Gráfico SVG Puro de Evolução das Notas -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white mb-3">📈 Evolução das Notas Ponderadas (0 a 10)</h3>
+            <div class="w-full overflow-x-auto">
+              <svg viewBox="0 0 600 170" class="w-full h-40 min-w-[320px]">
+                <line x1="40" y1="20" x2="580" y2="20" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-dasharray="4" />
+                <line x1="40" y1="75" x2="580" y2="75" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-dasharray="4" />
+                <line x1="40" y1="130" x2="580" y2="130" stroke="currentColor" class="text-slate-300 dark:text-slate-700" />
+                <text x="10" y="24" font-size="10" fill="currentColor" class="text-slate-400">10.0</text>
+                <text x="15" y="79" font-size="10" fill="currentColor" class="text-slate-400">5.0</text>
+                <text x="15" y="134" font-size="10" fill="currentColor" class="text-slate-400">0.0</text>
+                ${simPoints.map((sp, i) => {
+                  const barW = Math.min(80, Math.floor(460 / Math.max(1, simPoints.length)) - 16);
+                  const step = 520 / Math.max(1, simPoints.length);
+                  const x = 55 + i * step;
+                  const h = (sp.nota / 10) * 110;
+                  const y = 130 - h;
+                  const shortName = sp.name.length > 14 ? sp.name.slice(0, 14) + '…' : sp.name;
+                  return `
+                    <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(2, h)}" rx="6" class="fill-indigo-500 dark:fill-indigo-400" />
+                    <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="bold" fill="currentColor" class="text-slate-700 dark:text-slate-200">${sp.nota.toFixed(1)}</text>
+                    <text x="${x + barW / 2}" y="148" text-anchor="middle" font-size="10" fill="currentColor" class="text-slate-500 dark:text-slate-400">${escapeHtml(shortName)}</text>
+                  `;
+                }).join('')}
+              </svg>
+            </div>
+          </div>
+
+          <!-- Registro de Simulados -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">📝 Registro de Simulados (Meta ≤ 100 min)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Preencha seus acertos por bloco para calcular a nota oficial de 0 a 10 automaticamente.</p>
+              </div>
+              <button onclick="addNewSimulado()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">+ Novo Simulado</button>
+            </div>
+
+            <div class="space-y-4">
+              ${state.simulados.map(sim => {
+                const pts = (sim.scores.ing * 3) + (sim.scores.log * 2) + (sim.scores.lin * 2) + (sim.scores.cal * 2) + (sim.scores.ia * 1);
+                const nota10 = ((pts / 37) * 10).toFixed(2);
+                return `
+                  <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <input type="text" value="${escapeHtml(sim.name)}" oninput="updateSimField('${sim.id}', 'name', this.value)" class="font-display font-bold text-sm bg-transparent border-b border-transparent focus:border-indigo-500 outline-none text-slate-900 dark:text-white" />
+                      <div class="flex items-center gap-2.5">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">Nota: ${nota10} / 10</span>
+                        <input type="number" placeholder="Minutos" value="${sim.timeMin}" oninput="updateSimField('${sim.id}', 'timeMin', this.value)" class="w-24 px-2.5 py-1 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+                        <button onclick="deleteSimulado('${sim.id}')" class="text-xs font-semibold text-rose-500 hover:text-rose-600 px-1.5">✕</button>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+                      <label class="block"><span class="text-slate-500">Inglês (0-1)</span><input type="number" min="0" max="1" step="0.5" value="${sim.scores.ing}" oninput="updateSimScore('${sim.id}', 'ing', this.value)" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /></label>
+                      <label class="block"><span class="text-slate-500">Lógica (0-5)</span><input type="number" min="0" max="5" value="${sim.scores.log}" oninput="updateSimScore('${sim.id}', 'log', this.value)" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /></label>
+                      <label class="block"><span class="text-slate-500">Linux/Git (0-5)</span><input type="number" min="0" max="5" value="${sim.scores.lin}" oninput="updateSimScore('${sim.id}', 'lin', this.value)" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /></label>
+                      <label class="block"><span class="text-slate-500">Cálc/AL (0-5)</span><input type="number" min="0" max="5" value="${sim.scores.cal}" oninput="updateSimScore('${sim.id}', 'cal', this.value)" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /></label>
+                      <label class="block"><span class="text-slate-500">IA (0-4)</span><input type="number" min="0" max="4" step="0.5" value="${sim.scores.ia}" oninput="updateSimScore('${sim.id}', 'ia', this.value)" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /></label>
+                    </div>
+                    <textarea oninput="updateSimField('${sim.id}', 'errors', this.value)" rows="2" placeholder="Diário de erros: o que errou e por quê?" class="w-full p-2.5 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">${escapeHtml(sim.errors || '')}</textarea>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Backup de Dados (Nuvem + JSON) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">💾 Backup & Sincronização (Nuvem + JSON)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Seu progresso é salvo automaticamente na nuvem. Use Importar JSON para migrar um backup antigo e enviá-lo para a nuvem.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportBackup()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-opacity">⬇️ Exportar JSON</button>
+              <label class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors">
+                ⬆️ Importar JSON
+                <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+              </label>
+              <button onclick="confirmReset()" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors">Resetar</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. AÇÕES INTERATIVAS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function changeDay(delta) {
+      const next = state.selectedDayIndex + delta;
+      if (next >= 0 && next < ALL_DAYS.length) {
+        state.selectedDayIndex = next;
+        saveState();
+        renderMain();
+      }
+    }
+
+    function jumpToDay(idx) {
+      state.selectedDayIndex = Number(idx);
+      saveState();
+      renderMain();
+    }
+
+    function goToToday() {
+      state.selectedDayIndex = detectInitialDayIndex();
+      saveState();
+      renderMain();
+      showToast('Exibindo o dia atual do seu cronograma.', '📅');
+    }
+
+    function setEditalFilter(f) {
+      state.editalFilter = f;
+      saveState();
+      renderMain();
+    }
+
+    function setTopicMastery(topicId, levelId) {
+      state.syllabus[topicId] = levelId;
+      saveState();
+      renderMain();
+    }
+
+    function copyInterviewPrompt(id) {
+      const item = INTERVIEW_QUESTIONS.find(q => q.id === id);
+      if (!item) return;
+      const ans = (state.interviews[id] || '').trim() || '(Ainda não escrevi minha resposta — me ajude a estruturar os tópicos principais!)';
+      const prompt = `Atue como a banca avaliadora da Entrevista (ET3 — peso 3 / 50% da nota) do LASSE/UFPA para minha candidatura em Iniciação Científica na área de IA.\n\nPergunta: "${item.q}"\nO que a banca avalia: ${item.evalTip}\n\nMinha resposta:\n"${ans}"\n\nAvalie minha resposta com rigor, diga o que ficou forte, onde eu perderia pontos e sugira uma versão ainda mais afiada.`;
+      copyTextToClipboard(prompt, 'Pergunta + resposta copiadas para o Gemini!');
+    }
+
+    function deleteSimulado(id) {
+      state.simulados = state.simulados.filter(s => s.id !== id);
+      saveState();
+      renderMain();
+      showToast('Simulado removido.', '🗑️');
+    }
+
+    function toggleTask(key) {
+      state.checkedTasks[key] = !state.checkedTasks[key];
+      saveState();
+      renderMain();
+    }
+
+    function updateDayNote(dateStr, val) {
+      state.dayNotes[dateStr] = val;
+      saveState(true);
+    }
+
+    function toggleMinicurso(dateStr) {
+      const cur = state.minicursoDays[dateStr] || { active: false, name: '' };
+      state.minicursoDays[dateStr] = { ...cur, active: !cur.active };
+      saveState();
+      renderMain();
+      showToast(state.minicursoDays[dateStr].active ? 'Modo Minicurso LASSE ativado!' : 'Bloco 2 restaurado.', '🎓');
+    }
+
+    function updateMinicursoName(dateStr, val) {
+      const cur = state.minicursoDays[dateStr] || { active: true, name: '' };
+      state.minicursoDays[dateStr] = { ...cur, name: val };
+      saveState(true);
+    }
+
+    function copyBlockPrompt(dayIdx, blockKey) {
+      const day = ALL_DAYS[dayIdx];
+      const b = day[blockKey];
+      const prompt = `Bora pro estudo de hoje (${day.dayName}, ${formatDateBR(day.dateStr)} — Semana ${day.week}/12, ${day.phaseName})!\n\nQuero focar no ${blockKey === 'b1' ? 'Bloco 1' : 'Bloco 2'} (${b.tag}): "${b.title}".\nTarefas previstas:\n- ${b.tasks.join('\n- ')}\n\nMe passe uma explicação direta dos fundamentos, depois exercícios/desafios no nível do processo seletivo do LASSE/UFPA (foco em IA) e corrija minhas respostas.`;
+      copyTextToClipboard(prompt, 'Prompt do bloco copiado! Cole no Gemini.');
+    }
+
+    function copyDayPrompt(dayIdx) {
+      const day = ALL_DAYS[dayIdx];
+      let prompt = `Bora pro estudo completo de hoje (${day.dayName}, ${formatDateBR(day.dateStr)} — Semana ${day.week}/12, ${day.phaseName}) rumo à IC em IA no LASSE/UFPA!\n\n`;
+      prompt += `Bloco 1 (${day.b1.tag}): ${day.b1.title}\n- ${day.b1.tasks.join('\n- ')}\n`;
+      if (day.b2) {
+        prompt += `\nBloco 2 (${day.b2.tag}): ${day.b2.title}\n- ${day.b2.tasks.join('\n- ')}\n`;
+      }
+      prompt += `\nVamos começar pelo Bloco 1: me dê a teoria objetiva + primeiro exercício.`;
+      copyTextToClipboard(prompt, 'Prompt completo do dia copiado!');
+    }
+
+    function selectScheduleWeek(w) {
+      state.selectedScheduleWeek = w;
+      saveState();
+      renderMain();
+    }
+
+    function openDayFromSchedule(dayIdx) {
+      state.selectedDayIndex = dayIdx;
+      setTab('hoje');
+    }
+
+    function toggleMaintenance() {
+      state.maintenanceOpen = !state.maintenanceOpen;
+      saveState();
+      renderMain();
+    }
+
+    function updateFormula(key, val) {
+      state.formula[key] = val;
+      saveState();
+      renderMain();
+    }
+
+    function togglePdfDoc(id) {
+      state.pdfDocs[id] = !state.pdfDocs[id];
+      saveState();
+      renderMain();
+    }
+
+    function togglePortfolio(key) {
+      state.portfolio[key] = !state.portfolio[key];
+      saveState();
+      renderMain();
+    }
+
+    function addArticle() {
+      const t = document.getElementById('art-title').value.trim();
+      const a = document.getElementById('art-author').value.trim() || 'LASSE / UFPA';
+      if (!t) return showToast('Digite o título do artigo.', '⚠️');
+      state.articles.unshift({ id: 'art_' + Date.now(), title: t, author: a });
+      saveState();
+      renderMain();
+      showToast('Artigo adicionado ao repertório!', '📚');
+    }
+
+    function removeArticle(id) {
+      state.articles = state.articles.filter(a => a.id !== id);
+      saveState();
+      renderMain();
+    }
+
+    function updateInterview(id, val) {
+      state.interviews[id] = val;
+      saveState(true);
+    }
+
+    function addNewSimulado() {
+      state.simulados.push({
+        id: 'sim_' + Date.now(),
+        name: `Simulado Extra #${state.simulados.length + 1}`,
+        status: 'Pendente', date: '', timeMin: '',
+        scores: { ing: 0, log: 0, lin: 0, cal: 0, ia: 0 }, total: null, errors: ''
+      });
+      saveState();
+      renderMain();
+      showToast('Novo simulado adicionado!', '📝');
+    }
+
+    function updateSimField(id, field, val) {
+      const sim = state.simulados.find(s => s.id === id);
+      if (sim) {
+        sim[field] = val;
+        saveState(true);
+      }
+    }
+
+    function updateSimScore(id, key, val) {
+      const sim = state.simulados.find(s => s.id === id);
+      if (sim) {
+        sim.scores[key] = Math.max(0, parseFloat(val) || 0);
+        saveState();
+        renderMain();
+      }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lasse_planner_backup_${formatDateISO(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exportado!', '💾');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = { ...getDefaultState(), ...parsed };
+          saveState();
+          applyTheme();
+          renderNav();
+          renderMain();
+          showToast('Backup importado e sincronizado na nuvem!', '☁️');
+        } catch (err) {
+          showToast('Arquivo JSON inválido.', '⚠️');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmReset() {
+      openModal(
+        'Resetar todo o progresso?',
+        'Isso vai apagar suas marcações, anotações e simulados salvos na nuvem. Recomendamos exportar um backup JSON antes.',
+        () => {
+          state = getDefaultState();
+          saveState();
+          applyTheme();
+          renderNav();
+          renderMain();
+          showToast('Planner resetado.', '🔄');
+        }
+      );
+    }
+
+    // Expor funções no escopo global para os eventos inline do HTML
+    Object.assign(window, {
+      toggleTheme, setTab, goToToday, changeDay, jumpToDay,
+      copyDayPrompt, copyBlockPrompt, toggleTask, updateDayNote,
+      toggleMinicurso, updateMinicursoName, toggleTimerSound,
+      setTimerMode, toggleTimer, resetTimer, selectScheduleWeek,
+      openDayFromSchedule, toggleMaintenance, setEditalFilter,
+      setTopicMastery, updateFormula, togglePdfDoc, togglePortfolio,
+      addArticle, removeArticle, updateInterview, copyInterviewPrompt,
+      addNewSimulado, updateSimField, updateSimScore, deleteSimulado,
+      exportBackup, importBackup, confirmReset, closeModal
+    });
+
+    // =========================================================================
+    // 9. INICIALIZAÇÃO
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      renderNav();
+      renderMain();
+      updateGlobalProgressUI();
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
