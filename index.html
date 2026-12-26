@@ -1361,6 +1361,13 @@
       const todayStr = formatDateISO(new Date());
       const isBeforeStart = todayStr < START_DATE_STR;
       const mini = state.minicursoDays[day.dateStr] || { active: false, name: '' };
+      const dayErrorCtx = getPendingErrorsForDay(day);
+      const b2Errors = getPendingErrorsForBlock(day.b2);
+      const dayPromptLabel = dayErrorCtx.mode === 'review' && dayErrorCtx.errors.length > 0
+        ? `Prompt do Dia + Revisão (${dayErrorCtx.errors.length})`
+        : dayErrorCtx.mode === 'subject' && dayErrorCtx.errors.length > 0
+          ? `Prompt do Dia (+${dayErrorCtx.errors.length} ${dayErrorCtx.errors.length === 1 ? 'erro' : 'erros'})`
+          : 'Prompt do Dia';
 
       const now = new Date();
       const target = parseLocalDate(CLASSES_RETURN_STR);
@@ -1425,10 +1432,10 @@
                   <p class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Volta às aulas UFPA</p>
                   <p class="text-sm font-bold text-slate-800 dark:text-slate-200">Faltam ${diffDays} dias</p>
                 </div>
-                <button onclick="copyDayPrompt(${day.index}, true)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors flex items-center gap-1.5" title="Copia o prompt do dia já incluindo seus erros pendentes">
-                  <span>✨</span> Prompt do Dia + Erros
+                <button onclick="copyDayPrompt(${day.index})" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors flex items-center gap-1.5" title="Copia o prompt do dia (inclui erros apenas em dias de revisão ou da mesma matéria)">
+                  <span>✨</span> ${dayPromptLabel}
                 </button>
-                <button onclick="setTab('erros')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60 transition-colors flex items-center gap-1">
+                <button onclick="setTab('erros')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60 transition-colors flex items-center gap-1" title="Use apenas se errar algo durante o estudo de hoje">
                   <span>+</span> Registrar erro
                 </button>
               </div>
@@ -1497,7 +1504,7 @@
                 ${!mini.active ? `
                   <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
                     <button onclick="copyBlockPrompt(${day.index}, 'b2')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors flex items-center gap-1.5">
-                      <span>📋</span> Copiar Prompt para o Gemini
+                      <span>📋</span> ${b2Errors.length > 0 ? `Copiar Prompt (+${b2Errors.length} ${b2Errors.length === 1 ? 'erro' : 'erros'})` : 'Copiar Prompt para o Gemini'}
                     </button>
                   </div>
                 ` : ''}
@@ -1561,6 +1568,7 @@
     }
 
     function renderStudyBlockCard(day, blockKey, block) {
+      const blockErrors = getPendingErrorsForBlock(block);
       return `
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
           <div>
@@ -1592,7 +1600,7 @@
           </div>
           <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
             <button onclick="copyBlockPrompt(${day.index}, '${blockKey}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors flex items-center gap-1.5">
-              <span>📋</span> Copiar Prompt para o Gemini
+              <span>📋</span> ${blockErrors.length > 0 ? `Copiar Prompt (+${blockErrors.length} ${blockErrors.length === 1 ? 'erro' : 'erros'})` : 'Copiar Prompt para o Gemini'}
             </button>
           </div>
         </div>
@@ -2307,41 +2315,109 @@
       saveState(true);
     }
 
+    function getPendingErrorsForBlock(block) {
+      if (!block) return [];
+      const tag = (block.tag || '').toLowerCase();
+      const title = (block.title || '').toLowerCase();
+      const text = `${tag} ${title}`;
+      const pending = (state.errorLog || []).filter(e => e.status !== 'mastered');
+
+      return pending.filter(e => {
+        switch (e.subject) {
+          case 'Cálculo':
+            return text.includes('cálculo') || text.includes('cálc');
+          case 'Álgebra Linear':
+            return text.includes('álgebra') || /(^|[\s&/])al($|[\s&/])/.test(tag);
+          case 'Lógica & Python':
+            return text.includes('lógica') || text.includes('python') || text.includes('pseudocódigo');
+          case 'Linux & Git':
+            return text.includes('linux') || /\bgit\b/.test(text);
+          case 'IA (Específica)':
+            return tag.includes('ia (') || title.includes('específica de ia');
+          case 'Inglês':
+            return text.includes('inglês') || text.includes('abstract');
+          case 'Docker / Ferramentas':
+            return text.includes('docker');
+          default:
+            return tag.includes(e.subject.toLowerCase());
+        }
+      });
+    }
+
+    function isDayErrorReview(day) {
+      const b1Tag = (day.b1?.tag || '').toLowerCase();
+      const b2Tag = (day.b2?.tag || '').toLowerCase();
+      const b1Title = (day.b1?.title || '').toLowerCase();
+      const b2Title = (day.b2?.title || '').toLowerCase();
+      return (
+        b1Tag.includes('revis') ||
+        b2Tag.includes('revis') ||
+        b1Title.includes('caderno de erros') ||
+        b2Title.includes('caderno de erros') ||
+        b2Title.includes('autópsia') ||
+        b1Title.includes('re-teste')
+      );
+    }
+
+    function getPendingErrorsForDay(day) {
+      const allPending = (state.errorLog || []).filter(e => e.status !== 'mastered');
+      if (isDayErrorReview(day)) {
+        return { mode: 'review', errors: allPending };
+      }
+      const seen = new Set();
+      const matched = [];
+      [day.b1, day.b2].forEach(b => {
+        getPendingErrorsForBlock(b).forEach(err => {
+          if (!seen.has(err.id)) {
+            seen.add(err.id);
+            matched.push(err);
+          }
+        });
+      });
+      return { mode: matched.length > 0 ? 'subject' : 'none', errors: matched };
+    }
+
     function copyBlockPrompt(dayIdx, blockKey) {
       const day = ALL_DAYS[dayIdx];
       const b = day[blockKey];
-      const tagLower = (b.tag || '').toLowerCase();
-      const relatedErrors = (state.errorLog || []).filter(e => {
-        if (e.status === 'mastered') return false;
-        const sub = e.subject.toLowerCase();
-        return tagLower.includes(sub.split(' ')[0]) || sub.includes(tagLower.split(' ')[0]);
-      });
+      const relatedErrors = getPendingErrorsForBlock(b);
 
       let prompt = `Bora pro estudo de hoje (${day.dayName}, ${formatDateBR(day.dateStr)} — Semana ${day.week}/12, ${day.phaseName})!\n\nQuero focar no ${blockKey === 'b1' ? 'Bloco 1' : 'Bloco 2'} (${b.tag}): "${b.title}".\nTarefas previstas:\n- ${b.tasks.join('\n- ')}\n`;
       if (relatedErrors.length > 0) {
-        prompt += `\n⚠️ Erros pendentes relacionados no meu Caderno de Erros (inclua reforço nisso):\n`;
+        prompt += `\n⚠️ Erros pendentes de ${b.tag} no meu Caderno de Erros (inclua reforço nisso):\n`;
         prompt += relatedErrors.map(e => `- [${e.subject} | ${e.origin}] ${e.mistake} → Regra: ${e.rule}`).join('\n') + '\n';
       }
       prompt += `\nMe passe uma explicação direta dos fundamentos, depois exercícios/desafios no nível do processo seletivo do LASSE/UFPA (foco em IA) e corrija minhas respostas.`;
-      copyTextToClipboard(prompt, 'Prompt do bloco copiado! Cole no Gemini.');
+      copyTextToClipboard(
+        prompt,
+        relatedErrors.length > 0
+          ? `Prompt copiado com ${relatedErrors.length} erro(s) da matéria!`
+          : 'Prompt do bloco copiado! Cole no Gemini.'
+      );
     }
 
-    function copyDayPrompt(dayIdx, includeErrors = true) {
+    function copyDayPrompt(dayIdx) {
       const day = ALL_DAYS[dayIdx];
+      const dayErrorCtx = getPendingErrorsForDay(day);
       let prompt = `Bora pro estudo completo de hoje (${day.dayName}, ${formatDateBR(day.dateStr)} — Semana ${day.week}/12, ${day.phaseName}) rumo à IC em IA no LASSE/UFPA!\n\n`;
       prompt += `Bloco 1 (${day.b1.tag}): ${day.b1.title}\n- ${day.b1.tasks.join('\n- ')}\n`;
       if (day.b2) {
         prompt += `\nBloco 2 (${day.b2.tag}): ${day.b2.title}\n- ${day.b2.tasks.join('\n- ')}\n`;
       }
-      if (includeErrors) {
-        const pending = (state.errorLog || []).filter(e => e.status !== 'mastered');
-        if (pending.length > 0) {
-          prompt += `\n🧠 Meus erros pendentes no Caderno de Erros (para revisar nos exercícios de hoje):\n`;
-          prompt += pending.map(e => `- [${e.subject} | ${e.origin}] ${e.mistake} → Regra: ${e.rule}`).join('\n') + '\n';
-        }
+      if (dayErrorCtx.errors.length > 0) {
+        const heading = dayErrorCtx.mode === 'review'
+          ? '🧠 Hoje tem revisão — meus erros pendentes no Caderno de Erros:'
+          : '⚠️ Erros pendentes relacionados às matérias de hoje:';
+        prompt += `\n${heading}\n`;
+        prompt += dayErrorCtx.errors.map(e => `- [${e.subject} | ${e.origin}] ${e.mistake} → Regra: ${e.rule}`).join('\n') + '\n';
       }
       prompt += `\nVamos começar pelo Bloco 1: me dê a teoria objetiva + primeiro exercício.`;
-      copyTextToClipboard(prompt, 'Prompt do dia + erros pendentes copiado!');
+      copyTextToClipboard(
+        prompt,
+        dayErrorCtx.errors.length > 0
+          ? `Prompt do dia copiado com ${dayErrorCtx.errors.length} erro(s) relevante(s)!`
+          : 'Prompt do dia copiado! Cole no Gemini.'
+      );
     }
 
     // --- Ações do Caderno de Erros ---
